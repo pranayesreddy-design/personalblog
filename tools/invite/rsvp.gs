@@ -27,7 +27,11 @@
 // the output tabs below are skipped; a tab with no token column is ignored
 // anyway, so an unrelated tab costs nothing but a read.
 var RSVP_SHEET = "RSVPs";
-var SKIP_SHEETS = [RSVP_SHEET];
+var SONG_SHEET = "Songs";
+var SKIP_SHEETS = [RSVP_SHEET, SONG_SHEET];
+
+var SONG_HEADERS = ["received_at", "token", "name", "side", "song"];
+var SONG_MAX = 200;
 
 var RSVP_HEADERS = [
   "received_at",
@@ -96,7 +100,7 @@ function doGet(e) {
     if (!findGuest(book, token)) {
       return reply({ ok: false, error: "unknown token" });
     }
-    return reply({ ok: true, answer: latestAnswer(book, token) });
+    return reply({ ok: true, answer: latestAnswer(book, token), song: latestSong(book, token) });
   } catch (err) {
     console.error(err);
     return reply({ ok: false, error: "server" });
@@ -144,6 +148,56 @@ function latestAnswer(book, token) {
   return null;
 }
 
+/** The guest's most recent song request, or "". */
+function latestSong(book, token) {
+  var sheet = book.getSheetByName(SONG_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) {
+    return "";
+  }
+  var values = sheet.getDataRange().getValues();
+  var index = headerIndex(values[0]);
+  var tokenCol = firstIndexOf(index, ["token"]);
+  var songCol = firstIndexOf(index, ["song"]);
+  if (tokenCol < 0 || songCol < 0) {
+    return "";
+  }
+  for (var row = values.length - 1; row >= 1; row--) {
+    if (String(values[row][tokenCol] || "").trim() === token) {
+      return String(values[row][songCol] || "");
+    }
+  }
+  return "";
+}
+
+/**
+ * A song request, sent from the page after the RSVP. Kept on its own tab so
+ * the RSVPs tab stays one row per answer, and mirrored onto a "Song request"
+ * column on the guest row if the sheet has one.
+ */
+function saveSong(book, guest, token, data) {
+  var song = String(data.song || "").replace(/\s+/g, " ").trim();
+  if (!song) {
+    return reply({ ok: false, error: "empty song" });
+  }
+  if (song.length > SONG_MAX) {
+    song = song.slice(0, SONG_MAX);
+  }
+  var sheet = book.getSheetByName(SONG_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(SONG_SHEET);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(SONG_HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  sheet.appendRow([new Date(), token, guest.name, guest.side, song]);
+  var col = firstIndexOf(guest.index, ["songrequest", "song"]);
+  if (col >= 0) {
+    guest.sheet.getRange(guest.row, col + 1).setValue(song);
+  }
+  return reply({ ok: true });
+}
+
 function doPost(e) {
   // One at a time. Two guests submitting together could otherwise read the
   // same last row and have one overwrite the other.
@@ -168,11 +222,12 @@ function doPost(e) {
 
     var token = String(data.token || "").trim();
     var attending = String(data.attending || "").trim();
+    var isSong = data.kind === "song";
 
     if (!/^[a-z0-9]{6,12}$/.test(token)) {
       return reply({ ok: false, error: "bad token" });
     }
-    if (attending !== "yes" && attending !== "no") {
+    if (!isSong && attending !== "yes" && attending !== "no") {
       return reply({ ok: false, error: "bad attending" });
     }
 
@@ -186,11 +241,16 @@ function doPost(e) {
       return reply({ ok: false, error: "unknown token" });
     }
 
+    if (isSong) {
+      return saveSong(book, guest, token, data);
+    }
+
     var events = [];
     if (attending === "yes" && Object.prototype.toString.call(data.events) === "[object Array]") {
       for (var i = 0; i < data.events.length; i++) {
         var key = String(data.events[i] || "").trim();
-        if (/^[a-z0-9]{1,40}$/.test(key)) {
+        key = LEGACY_EVENTS[key] || key;
+        if (/^[a-z0-9]{1,40}$/.test(key) && events.indexOf(key) === -1) {
           events.push(key);
         }
       }
@@ -300,14 +360,21 @@ var EVENT_RSVP = [
     rsvp: ["rsvppellikoduku", "rsvppellikuduku"]
   },
   {
+    // Same guests as the cocktail party, so it reads the Cocktail column.
+    key: "haldi",
+    invite: ["cocktail", "cocktailparty"],
+    rsvp: ["rsvphaldi"]
+  },
+  {
     key: "cocktail",
     invite: ["cocktail", "cocktailparty"],
     rsvp: ["rsvpcocktail", "rsvpcocktailparty"]
   },
   {
-    key: "haldimehendi",
-    invite: ["haldi", "haldimehendi", "haldimehndi", "mehendi", "mehndi"],
-    rsvp: ["rsvphaldi", "rsvphaldimehendi", "rsvpmehendi"]
+    // The sheet's "Haldi" column predates the split and is the Mehendi list.
+    key: "mehendi",
+    invite: ["mehendi", "mehndi", "haldimehendi", "haldimehndi", "haldi"],
+    rsvp: ["rsvpmehendi", "rsvpmehndi", "rsvphaldimehendi"]
   },
   {
     key: "wedding",
@@ -315,6 +382,9 @@ var EVENT_RSVP = [
     rsvp: ["rsvpwedding", "rsvpmarriage"]
   }
 ];
+
+// From pages built before Haldi and Mehendi were split, still open on a phone.
+var LEGACY_EVENTS = { haldimehendi: "mehendi" };
 
 /** Whether an answer differs from the one before it, ignoring event order. */
 function answerChanged(previous, attending, events) {

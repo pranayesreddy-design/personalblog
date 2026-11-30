@@ -361,7 +361,10 @@ left 42 guests off. `--tabs Shruti` narrows it when needed.
 
 Events can be given either way:
 
-- **One column per event**, headed `Pelli Koduku`, `Cocktail`, `Haldi`, `Wedding`.
+- **One column per event**, headed `Pelli Koduku`, `Cocktail`, `Mehendi`, `Wedding`.
+  There is no Haldi column: Haldi has the same guests as Cocktail, so anyone invited
+  to Cocktail is invited to Haldi too. A column still headed `Haldi` is read as Mehendi,
+  because it held the old combined Haldi & Mehendi list.
   The cell holds a **head count**, not a tick: `1` is one person, `2` is a couple, `4`
   is a party of four. Blank, `0` and any other text mean not invited, so a note like
   "maybe" never puts someone on the list. `y`/`yes`/`x`/`✓` are accepted as 1 for
@@ -516,8 +519,10 @@ token and name columns, so without the skip every reply would be imported as a s
 copy of its guest.
 
 **On the guest row** - besides `RSVP Status` and `Responded At`, the script fills
-`RSVP Pelli Koduku`, `RSVP Cocktail`, `RSVP Haldi`, `RSVP Wedding` and `RSVP Note` (columns
-S to W on the Pranay tab), found by header name so they can move. Each event column is a
+`RSVP Pelli Koduku`, `RSVP Haldi`, `RSVP Cocktail`, `RSVP Mehendi`, `RSVP Wedding` and
+`RSVP Note`, found by header name so they can move; a column that is missing is skipped,
+not created. Song requests go to the `Songs` tab (one row per request) and, if the guest
+tab has a `Song request` column, the latest one is copied there. Each event column is a
 number, so the SUM row totals it like a Confidence column: the invited head count for an
 event the guest is coming to, 0 for an invited event they are not, blank for one they were
 never invited to. The form does not ask how many are coming, so a household invited as 2

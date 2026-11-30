@@ -88,7 +88,18 @@ ALIASES = {
 
 # Every event the invite knows about, in the order the schedule shows them.
 # Must match data-event-key in the template.
-EVENT_KEYS = ("pellikoduku", "cocktail", "haldimehendi", "wedding")
+EVENT_KEYS = ("pellikoduku", "haldi", "cocktail", "mehendi", "wedding")
+
+# Events with no column of their own: Haldi is the afternoon before the
+# cocktail party, at the same resort, for the same guests.
+DERIVED_EVENTS = {"haldi": "cocktail"}
+
+# Keys from before Haldi and Mehendi were separate events. An explicit
+# events_invited list may still hold them.
+LEGACY_KEYS = {"haldimehendi": "mehendi"}
+
+# The events the sheet is expected to have a column for.
+GRID_KEYS = tuple(key for key in EVENT_KEYS if key not in DERIVED_EVENTS)
 
 # Tabs left out of the import for now. Shruti's side is still being filled in:
 # only 7 of 42 rows have any event marked, so importing it mostly produces
@@ -101,7 +112,7 @@ EVENT_KEYS = ("pellikoduku", "cocktail", "haldimehendi", "wedding")
 # response, and it carries token and name columns, so without this every reply
 # would be imported as a second copy of the guest who sent it. Test holds a
 # throwaway row for exercising the RSVP endpoint and must not get a page.
-SKIP_TABS = ("Shruti", "RSVPs", "Test")
+SKIP_TABS = ("Shruti", "RSVPs", "Songs", "Test")
 
 # A guest list is far easier to keep by hand as a grid with one column per
 # event, so accept that shape too and fold it into events_invited. Keys on the
@@ -112,11 +123,15 @@ EVENT_COLUMNS = {
     "pellikurukku": "pellikoduku",
     "cocktail": "cocktail",
     "cocktailparty": "cocktail",
-    "haldi": "haldimehendi",
-    "mehendi": "haldimehendi",
-    "mehndi": "haldimehendi",
-    "haldimehendi": "haldimehendi",
-    "haldimehndi": "haldimehendi",
+    # The sheet's "Haldi" column predates the split and is the list for the
+    # old combined Haldi & Mehendi, which is now the Mehendi list. Haldi
+    # itself follows Cocktail (DERIVED_EVENTS). Renaming the column to
+    # "Mehendi" in the sheet changes nothing here.
+    "haldi": "mehendi",
+    "mehendi": "mehendi",
+    "mehndi": "mehendi",
+    "haldimehendi": "mehendi",
+    "haldimehndi": "mehendi",
     "wedding": "wedding",
     "marriage": "wedding",
     "themarriage": "wedding",
@@ -549,6 +564,16 @@ def events_from_grid(raw, event_cols):
     return " ".join(keys), party
 
 
+def normalise_events(value):
+    """Map legacy keys, add derived events, and put keys in schedule order."""
+    keys = {LEGACY_KEYS.get(key, key) for key in value.split()}
+    for derived, source in DERIVED_EVENTS.items():
+        if source in keys:
+            keys.add(derived)
+    known = [key for key in EVENT_KEYS if key in keys]
+    return " ".join(known + sorted(keys - set(EVENT_KEYS)))
+
+
 def build_rows(values, mapping, event_cols, carried, side=""):
     rows = []
     blank = 0
@@ -581,6 +606,7 @@ def build_rows(values, mapping, event_cols, carried, side=""):
             row["events_invited"], party = events_from_grid(raw, event_cols)
             if party > 1:
                 row["party_size"] = str(party)
+        row["events_invited"] = normalise_events(row["events_invited"])
 
         if not row["token"]:
             token = None
@@ -1027,7 +1053,7 @@ def main(argv=None):
         # Wedding column on one tab hide behind an intact one on the other, and
         # every guest on that tab silently lost their wedding invitation.
         if "events_invited" not in mapping:
-            absent = sorted(set(EVENT_KEYS) - set(event_cols))
+            absent = sorted(set(GRID_KEYS) - set(event_cols))
             if absent and event_cols:
                 warn(
                     "the %s tab has no column for: %s\n"
@@ -1046,9 +1072,10 @@ def main(argv=None):
             raise Failure(
                 "found no events on the %s tab, so those invites would show an\n"
                 "empty schedule. Either add one column per event named Pelli Koduku,\n"
-                "Cocktail, Haldi and Wedding holding a head count, or a single\n"
-                "events_invited column holding space separated keys from:\n"
-                "  pellikoduku cocktail haldimehendi wedding" % tab
+                "Cocktail, Mehendi and Wedding holding a head count (Haldi follows\n"
+                "Cocktail), or a single events_invited column holding space\n"
+                "separated keys from:\n"
+                "  %s" % (tab, " ".join(EVENT_KEYS))
             )
 
         found = build_rows(cells[1:], mapping, event_cols, carried, side=tab)
@@ -1063,7 +1090,7 @@ def main(argv=None):
     without = sum(1 for row in rows if not row["token"])
     print("read %d guest(s) in total; %d still need a token" % (len(rows), without))
 
-    missing = sorted(set(EVENT_KEYS) - set(all_event_cols))
+    missing = sorted(set(GRID_KEYS) - set(all_event_cols))
     if all_event_cols and missing and not explicit_list:
         warn(
             "no column found on any tab for: %s\n"

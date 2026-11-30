@@ -471,6 +471,143 @@ a {
   text-underline-offset: 0.3em;
 }
 
+/* Closed by default so the schedule still reads as dates and places first. */
+.slot-about {
+  margin-top: 0.15rem;
+  max-width: 32rem;
+}
+
+.slot-about summary {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red);
+  cursor: pointer;
+  list-style: none;
+}
+
+.slot-about summary::-webkit-details-marker {
+  display: none;
+}
+
+.slot-about summary::after {
+  content: " +";
+}
+
+.slot-about[open] summary::after {
+  content: " \2212";
+}
+
+.slot-about p {
+  margin: 0.3rem 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--body);
+}
+
+.slot-directions + .slot-about {
+  display: inline-block;
+  margin-left: 1.2rem;
+}
+
+.slot-directions + .slot-about[open] {
+  display: block;
+  margin-left: 0;
+}
+
+/* After a yes ------------------------------------------------------------- */
+
+.after-block {
+  max-width: 34rem;
+  margin: 0 0 2.4rem;
+}
+
+.after-block:last-child {
+  margin-bottom: 0;
+}
+
+.after-title {
+  margin: 0 0 0.9rem;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 5vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--red);
+}
+
+.after-text {
+  margin: 0 0 1.1rem;
+}
+
+.after-list,
+.after-calendar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.after-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.after-list li:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.after-list strong {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.after-list span {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--body);
+}
+
+.after-calendar a {
+  display: block;
+  margin: 0 0 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--red);
+}
+
+.after-ics {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.35rem 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}
+
+.after-ics[hidden] {
+  display: none;
+}
+
 /* RSVP -------------------------------------------------------------------- */
 
 .rsvp-form {
@@ -605,7 +742,8 @@ a {
   outline-offset: 2px;
 }
 
-.rsvp-textarea {
+.rsvp-textarea,
+.rsvp-input {
   display: block;
   width: 100%;
   min-height: 6.5rem;
@@ -619,12 +757,19 @@ a {
   resize: vertical;
 }
 
-.rsvp-textarea::placeholder {
+.rsvp-input {
+  min-height: 0;
+  margin-bottom: 0.9rem;
+}
+
+.rsvp-textarea::placeholder,
+.rsvp-input::placeholder {
   color: var(--body);
   opacity: 0.55;
 }
 
-.rsvp-textarea:focus-visible {
+.rsvp-textarea:focus-visible,
+.rsvp-input:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 1px;
 }

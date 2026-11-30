@@ -65,7 +65,7 @@ check("one column per event is recognised")
 assert fg.map_event_columns(GRID) == {
     "pellikoduku": 2,
     "cocktail": 3,
-    "haldimehendi": 4,
+    "mehendi": 4,
     "wedding": 5,
 }, fg.map_event_columns(GRID)
 
@@ -81,7 +81,7 @@ cols = fg.map_event_columns(confidence)
 assert cols == {
     "pellikoduku": 2,
     "cocktail": 3,
-    "haldimehendi": 5,
+    "mehendi": 5,
     "wedding": 7,  # "Wedding Confidence", the misnamed invite column
 }, cols
 
@@ -98,7 +98,7 @@ alt = ["S.No", "Name", "Pelli Kuduku", "Cocktail Party", "Mehendi", "Marriage"]
 assert fg.map_event_columns(alt) == {
     "pellikoduku": 2,
     "cocktail": 3,
-    "haldimehendi": 4,
+    "mehendi": 4,
     "wedding": 5,
 }, fg.map_event_columns(alt)
 
@@ -112,17 +112,17 @@ assert fg.column_letter(27) == "AB", fg.column_letter(27)
 
 check("a grid of 1 and 0 becomes the key list")
 rows = build([["1", "Kishan", "1", "1", "1", "1"], ["8", "Ratan", "0", "0", "0", "1"]])
-assert rows[0]["events_invited"] == "pellikoduku cocktail haldimehendi wedding", rows[0]
+assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding", rows[0]
 assert rows[1]["events_invited"] == "wedding", rows[1]
 
 check("keys come out in schedule order, not column order")
 shuffled = ["S.No", "Name", "Wedding", "Haldi", "Cocktail", "Pelli Koduku"]
 rows = build([["1", "X", "1", "1", "1", "1"]], shuffled)
-assert rows[0]["events_invited"] == "pellikoduku cocktail haldimehendi wedding", rows[0]
+assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding", rows[0]
 
 check("a blank cell means not invited")
 rows = build([["1", "X", "", "1", "", ""]])
-assert rows[0]["events_invited"] == "cocktail", rows[0]
+assert rows[0]["events_invited"] == "haldi cocktail", rows[0]
 
 check("a cell holds a head count, so 4 means invited as four")
 # The sheet's SUM row reads 191 for 188 ticked wedding rows because one cell
@@ -133,7 +133,7 @@ assert rows[0]["party_size"] == "4", rows[0]
 
 check("party size is the largest count, not the sum across events")
 rows = build([["1", "Elsie", "0", "2", "0", "1"]])
-assert rows[0]["events_invited"] == "cocktail wedding", rows[0]
+assert rows[0]["events_invited"] == "haldi cocktail wedding", rows[0]
 assert rows[0]["party_size"] == "2", rows[0]
 
 check("a single person carries no party size")
@@ -324,5 +324,12 @@ check("signing leaves no private key behind in the temp directory")
 before = set(Path(tempfile.gettempdir()).glob("invite-sa-*"))
 fg.sign_rs256(b"x", key.read_text(encoding="utf-8"))
 assert set(Path(tempfile.gettempdir()).glob("invite-sa-*")) == before
+
+check("Haldi follows Cocktail, since it is the same guests")
+rows = build([["1", "X", "0", "1", "0", "0"]])
+assert rows[0]["events_invited"] == "haldi cocktail", rows[0]
+
+check("a legacy haldimehendi key in an explicit list becomes mehendi")
+assert fg.normalise_events("wedding haldimehendi cocktail") == "haldi cocktail mehendi wedding"
 
 print("\n%d checks passed" % passed)

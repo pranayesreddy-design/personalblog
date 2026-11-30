@@ -133,6 +133,11 @@
   const submitNode = form.querySelector('button[type="submit"]');
   const submitLabel = submitNode ? submitNode.textContent : "";
   const doneNode = document.querySelector("[data-rsvp-done]");
+  const afterNode = document.querySelector("[data-rsvp-after]");
+  // From before Haldi and Mehendi were separate events; old answers in the
+  // sheet and on phones still carry it.
+  const LEGACY_EVENTS = { haldimehendi: "mehendi" };
+  const normaliseEvents = (events) => Array.from(new Set((events || []).map((key) => LEGACY_EVENTS[key] || key)));
   // A guest invited to one event never sees the list: a single box to tick
   // asks the same question twice. Their yes is a yes to that event.
   const eventInputs = form.querySelectorAll('input[name="events"]');
@@ -153,7 +158,11 @@
   function recall() {
     try {
       const answer = JSON.parse(localStorage.getItem(storageKey) || "null");
-      return answer && (answer.attending === "yes" || answer.attending === "no") ? answer : null;
+      if (!answer || (answer.attending !== "yes" && answer.attending !== "no")) {
+        return null;
+      }
+      answer.events = normaliseEvents(answer.events);
+      return answer;
     } catch (error) {
       return null;
     }
@@ -216,6 +225,7 @@
     form.hidden = true;
     doneNode.dataset.attending = answer.attending;
     doneNode.hidden = false;
+    showAfter(answer);
     // Only straight after sending. On a return visit the page must open at the
     // top as usual, not jump past the invite to a summary.
     if (justSent) {
@@ -224,6 +234,153 @@
       doneNode.focus({ preventScroll: true });
       doneNode.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+  }
+
+  // After a yes ---------------------------------------------------------------
+
+  const couple = (document.querySelector('[data-invite-field="couple"]') || {}).textContent || "";
+
+  // The schedule entry is the one source for an event's name, place and time,
+  // so a calendar entry can never disagree with what the page says.
+  function scheduleEvent(key) {
+    const slot = document.querySelector(`li[data-event-key="${key}"]`);
+    if (!slot || !slot.dataset.start || !slot.dataset.end) {
+      return null;
+    }
+    const text = (selector) => ((slot.querySelector(selector) || {}).textContent || "").replace(/\s+/g, " ").trim();
+    const directions = slot.querySelector("a[href]");
+    return {
+      key,
+      name: text(".slot-name"),
+      venue: text(".slot-venue"),
+      map: directions ? directions.href : "",
+      // The schedule is written in India time, wherever the guest is now.
+      start: new Date(`${slot.dataset.start}:00+05:30`),
+      end: new Date(`${slot.dataset.end}:00+05:30`)
+    };
+  }
+
+  const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+  function googleCalendarUrl(event) {
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `${event.name} · ${couple}`,
+      dates: `${stamp(event.start)}/${stamp(event.end)}`,
+      location: event.venue,
+      details: event.map ? `Directions: ${event.map}` : ""
+    });
+    return `https://calendar.google.com/calendar/render?${params}`;
+  }
+
+  function icsFile(events) {
+    const escape = (value) => value.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pranay and Shruti//Invite//EN"];
+    events.forEach((event) => {
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${event.key}-2027@krishnapranay.com`,
+        `DTSTAMP:${stamp(new Date())}`,
+        `DTSTART:${stamp(event.start)}`,
+        `DTEND:${stamp(event.end)}`,
+        `SUMMARY:${escape(`${event.name} · ${couple}`)}`,
+        `LOCATION:${escape(event.venue)}`,
+        `DESCRIPTION:${escape(event.map ? `Directions: ${event.map}` : "")}`,
+        "END:VEVENT"
+      );
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  }
+
+  function showAfter(answer) {
+    if (!afterNode) {
+      return;
+    }
+    afterNode.hidden = answer.attending !== "yes";
+    if (afterNode.hidden) {
+      return;
+    }
+    const going = answer.events.map(scheduleEvent).filter(Boolean);
+
+    const list = afterNode.querySelector("[data-after-calendar]");
+    if (list) {
+      list.textContent = "";
+      going.forEach((event) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = googleCalendarUrl(event);
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = `Add ${event.name} to Google Calendar`;
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+    }
+    const ics = afterNode.querySelector("[data-after-ics]");
+    if (ics) {
+      ics.hidden = !going.length;
+      ics.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFile(going))}`;
+    }
+
+    const keys = answer.events;
+    afterNode.querySelectorAll("[data-for-event]").forEach((item) => {
+      item.hidden = keys.indexOf(item.dataset.forEvent) === -1;
+    });
+  }
+
+  const songForm = document.querySelector("[data-song-form]");
+  const songStatus = songForm && songForm.querySelector("[data-song-status]");
+
+  function setSongStatus(message, isWarning) {
+    if (songStatus) {
+      songStatus.textContent = message;
+      songStatus.classList.toggle("rsvp-status--warn", Boolean(isWarning));
+    }
+  }
+
+  function showSavedSong(song) {
+    if (song && songForm && !songForm.elements.song.value) {
+      setSongStatus(`Your request: ${song}`);
+    }
+  }
+
+  if (songForm) {
+    songForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = songForm.elements.song;
+      const button = songForm.querySelector('button[type="submit"]');
+      const song = input.value.replace(/\s+/g, " ").trim();
+      if (!song) {
+        setSongStatus("Type a song first.", true);
+        return;
+      }
+      if (!RSVP_ENDPOINT || !token) {
+        setSongStatus("Preview only. Nothing was sent yet.", true);
+        return;
+      }
+      button.disabled = true;
+      setSongStatus("Sending...");
+      try {
+        const response = await fetch(RSVP_ENDPOINT, {
+          method: "POST",
+          // A simple request, for the same reason as the RSVP below.
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          redirect: "follow",
+          body: JSON.stringify({ token, kind: "song", song })
+        });
+        const result = response.ok ? await response.json() : null;
+        if (!result || !result.ok) {
+          throw new Error("song not saved");
+        }
+        input.value = "";
+        setSongStatus(`Got it: ${song}. Send another any time.`);
+      } catch (error) {
+        setSongStatus("That didn't go through. Try again in a minute.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 
   function restore(answer) {
@@ -443,12 +600,13 @@
     if (saved && (saved.attending === "yes" || saved.attending === "no")) {
       const answer = {
         attending: saved.attending,
-        events: Array.isArray(saved.events) ? saved.events : [],
+        events: normaliseEvents(Array.isArray(saved.events) ? saved.events : []),
         note: saved.note || ""
       };
       remember(answer);
       restore(answer);
       showDone(answer, false);
+      showSavedSong(result.song);
     } else if (recall()) {
       // The sheet has nothing for this invite, so a summary from this phone
       // would describe an answer we do not have. Most likely the row was

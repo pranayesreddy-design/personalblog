@@ -1,5 +1,5 @@
 // Third decorative layer, on top of invite-decor-plus.js: a mehendi paisley
-// that draws itself beside the Haldi & Mehendi card, and a row of diyas in the
+// that draws itself beside the Mehendi card, and a row of diyas in the
 // footer that light one by one as the guest reaches the end.
 //
 // Same rules as the other layers: built here, aria-hidden, no pointer events,
@@ -96,9 +96,9 @@
     onceVisible(groups[0], 0.9, () => groups.forEach((group) => group.classList.add("is-lit")));
   }
 
-  const haldi = document.querySelector('.slot[data-event-key="haldimehendi"]');
-  if (haldi) {
-    mehendi(haldi);
+  const mehendiSlot = document.querySelector('.slot[data-event-key="mehendi"]');
+  if (mehendiSlot) {
+    mehendi(mehendiSlot);
   }
   const foot = document.querySelector(".foot");
   if (foot) {

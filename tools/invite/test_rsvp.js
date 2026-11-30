@@ -146,11 +146,11 @@ expect("a later no replaces a yes, with no events", [get("2mv9u5fa").answer.atte
 
 expect("each guest gets their own answer, not the test guest's", get("rc66pchc").answer.attending, "no");
 pranay.rows.splice(2, 0, ["2", "Never Replied", "1", "1", "", "", "nvr12345", ""]);
-expect("a guest with no reply at all gets answer null", get("nvr12345"), { ok: true, answer: null });
+expect("a guest with no reply at all gets answer null", get("nvr12345"), { ok: true, answer: null, song: "" });
 
 // Clearing the test replies by hand must make the invite read as unanswered.
 rsvps.rows = rsvps.rows.filter(function (r, i) { return i === 0 || r[1] !== "2mv9u5fa"; });
-expect("deleting a guest's rows by hand leaves them unanswered", get("2mv9u5fa"), { ok: true, answer: null });
+expect("deleting a guest's rows by hand leaves them unanswered", get("2mv9u5fa"), { ok: true, answer: null, song: "" });
 
 // Per-event RSVP columns and the note, on a tab shaped like the real one -----
 
@@ -159,7 +159,7 @@ var gridHeader = [
   "Confidence Haldi", "Wedding", "Confidence Wedding", "Token",
   "RSVP Status", "Responded At",
   "RSVP Pelli Koduku", "RSVP Cocktail", "RSVP Haldi", "RSVP Wedding", "RSVP Note",
-  "RSVP Changes"
+  "RSVP Changes", "RSVP Mehendi"
 ];
 var G = {};
 gridHeader.forEach(function (h, i) { G[h] = i; });
@@ -167,7 +167,7 @@ gridHeader.forEach(function (h, i) { G[h] = i; });
 // with the Haldi marked by a tick rather than a number.
 var grid = makeSheet("Grid", [
   gridHeader,
-  ["1", "Household", "0", 2, 1, "\u2713", "", "1", "", "grid1234", "", "", "", "", "", "", "", ""]
+  ["1", "Household", "0", 2, 1, "\u2713", "", "1", "", "grid1234", "", "", "", "", "", "", "", "", ""]
 ]);
 sheets.unshift(grid);
 function cell(name) { return grid.rows[1][G[name]]; }
@@ -183,7 +183,7 @@ expect("a Confidence column is never written to", [cell("Confidence Cocktail"), 
 expect("the invite columns themselves are untouched", [cell("Cocktail"), cell("Haldi"), cell("Wedding")], [2, "\u2713", "1"]);
 
 post({ token: "grid1234", attending: "yes", events: ["haldimehendi"] });
-expect("changing their mind moves the counts", [cell("RSVP Cocktail"), cell("RSVP Haldi"), cell("RSVP Wedding")], [0, 1, 0]);
+expect("an old page's haldimehendi counts as Mehendi", [cell("RSVP Cocktail"), cell("RSVP Haldi"), cell("RSVP Mehendi"), cell("RSVP Wedding")], [0, 0, 1, 0]);
 expect("an answer with no note clears the old note", cell("RSVP Note"), "");
 expect("picking different events counts as one change", cell("RSVP Changes"), 1);
 
@@ -193,7 +193,7 @@ post({ token: "grid1234", attending: "yes", events: ["haldimehendi"], note: "rew
 expect("editing only the note is not a change", cell("RSVP Changes"), 1);
 
 post({ token: "grid1234", attending: "no", events: ["cocktail"], note: "So sorry" });
-expect("a no zeroes every invited event, whatever was ticked", [cell("RSVP Cocktail"), cell("RSVP Haldi"), cell("RSVP Wedding")], [0, 0, 0]);
+expect("a no zeroes every invited event, whatever was ticked", [cell("RSVP Cocktail"), cell("RSVP Haldi"), cell("RSVP Mehendi"), cell("RSVP Wedding")], [0, 0, 0, 0]);
 expect("a no still keeps its note", cell("RSVP Note"), "So sorry");
 expect("status reads no", cell("RSVP Status"), "no");
 expect("yes to no counts as another change", cell("RSVP Changes"), 2);
@@ -202,11 +202,32 @@ post({ token: "grid1234", attending: "yes", events: ["wedding", "cocktail"] });
 post({ token: "grid1234", attending: "yes", events: ["cocktail", "wedding"] });
 expect("the same events in a different order are not a change", cell("RSVP Changes"), 3);
 
+post({ token: "grid1234", attending: "yes", events: ["haldi", "cocktail", "mehendi"] });
+expect("Haldi counts the Cocktail head count, Mehendi the old Haldi column",
+  [cell("RSVP Haldi"), cell("RSVP Cocktail"), cell("RSVP Mehendi"), cell("RSVP Wedding")], [2, 2, 1, 0]);
+post({ token: "grid1234", attending: "yes", events: ["cocktail", "wedding"] });
+
 grid.rows[1][G["RSVP Changes"]] = "";
 post({ token: "grid1234", attending: "yes", events: ["cocktail", "wedding"] });
 expect("a guest who replied before the column existed is not left blank", cell("RSVP Changes"), 0);
 post({ token: "grid1234", attending: "no" });
 expect("and counts on from there", cell("RSVP Changes"), 1);
+
+// Song requests ----------------------------------------------------------------
+
+expect("a song needs a known token", post({ token: "zzzzzzzz", kind: "song", song: "x" }), { ok: false, error: "unknown token" });
+expect("an empty song is refused", post({ token: "grid1234", kind: "song", song: "   " }), { ok: false, error: "empty song" });
+var rsvpRowsBefore = rsvps.rows.length;
+expect("a song request needs no attending", post({ token: "grid1234", kind: "song", song: "  Butta   Bomma " }), { ok: true });
+var songs = book.getSheetByName("Songs");
+expect("songs get their own tab with a header", songs && songs.rows[0], SONG_HEADERS);
+expect("the song row names the guest and tidies the spaces", songs.rows[1].slice(1), ["grid1234", "Household", "Grid", "Butta Bomma"]);
+expect("a song is not an RSVP", rsvps.rows.length, rsvpRowsBefore);
+post({ token: "grid1234", kind: "song", song: new Array(400).join("y") });
+expect("an oversized song is cut to the limit", songs.rows[2][4].length, SONG_MAX);
+expect("GET returns the latest song", get("grid1234").song.length, SONG_MAX);
+expect("a guest with no song gets an empty one", get("rc66pchc").song, "");
+expect("the Songs tab is never searched for guests", findGuest(book, "grid1234").side, "Grid");
 
 expect("head counts follow the importer's rules",
   [headCount(""), headCount(0), headCount("0"), headCount(1.5), headCount("2"), headCount("Yes"), headCount("maybe")],
