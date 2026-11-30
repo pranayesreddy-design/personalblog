@@ -17,6 +17,10 @@ body { font-family: "EB Garamond", Georgia, serif; }
 .hero-names { font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(3.2rem, 18vw, 9rem); }
 .hero-names .amp { font-style: italic; text-transform: none; color: var(--accent); }
 .intro-greeting { font-style: italic; font-weight: 500; }
+/* EB Garamond sets small for its size. At the default, the story copy came
+   out shorter than the heading and photo beside it, so the two columns could
+   not share a bottom edge. */
+.prose p, .intro-lede { font-size: clamp(1.25rem, 4.2vw, 1.6rem); }
 .split-title { color: var(--accent); font-weight: 500; }
 .slot { padding: 1.1rem 1.2rem; border: 1px solid var(--accent); outline: 1px solid var(--accent); outline-offset: 4px; margin: 0 5px; }
 .slot + .slot { margin-top: 1.8rem; }

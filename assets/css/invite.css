@@ -1120,7 +1120,7 @@ a {
        heading plus figure still fit inside the copy's height, or there is no
        slack left for the bottom alignment to use. */
     align-self: end;
-    margin: 1.5rem 0 0;
+    margin: 1rem 0 0;
     max-width: none;
   }
 
