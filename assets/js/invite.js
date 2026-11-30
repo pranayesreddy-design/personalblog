@@ -422,6 +422,12 @@
     if (restNode) {
       restNode.hidden = !answer;
     }
+    // Food and travel only matter to someone who is coming.
+    const noteNode = form.querySelector('[name="note"]');
+    if (noteNode && noteNode.dataset.placeholderNo) {
+      noteNode.dataset.placeholderYes = noteNode.dataset.placeholderYes || noteNode.placeholder;
+      noteNode.placeholder = answer === "no" ? noteNode.dataset.placeholderNo : noteNode.dataset.placeholderYes;
+    }
   }
 
   function collectPayload() {
