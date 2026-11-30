@@ -522,6 +522,22 @@ a {
 
 /* After a yes ------------------------------------------------------------- */
 
+/* .split sets display, which would otherwise beat the hidden attribute and
+   show this to guests who have not said yes. */
+[data-rsvp-after][hidden] {
+  display: none;
+}
+
+[data-rsvp-after]:not([hidden]) {
+  animation: rsvp-unfold 0.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rsvp-after]:not([hidden]) {
+    animation: none;
+  }
+}
+
 .after-block {
   max-width: 34rem;
   margin: 0 0 2.4rem;
