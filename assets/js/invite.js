@@ -108,13 +108,25 @@
   // curve and was cut mid-word. Resizing to the measured length makes any face
   // fill the curve end to end. Re-run once web fonts arrive, because the first
   // measurement may be of the fallback.
+  //
+  // The SVG scales with the page, so three phrases that read well on a phone
+  // were heading-sized on a laptop. Wider screens get more phrases instead,
+  // each set smaller, keeping the words about the same size everywhere.
+  const ribbonPath = document.querySelector(".ribbon textPath");
+  const ribbonPhrase = ribbonPath
+    ? ribbonPath.textContent.replace(/\s+/g, " ").trim().split("\u2665")[0].trim()
+    : "";
+
   function fitRibbon() {
-    const textPath = document.querySelector(".ribbon textPath");
+    const textPath = ribbonPath;
     const text = textPath && textPath.parentNode;
     const path = textPath && document.querySelector(textPath.getAttribute("href"));
     if (!path || !text.getComputedTextLength) {
       return;
     }
+    const width = window.innerWidth;
+    const repeats = width >= 1200 ? 6 : width >= 768 ? 5 : 3;
+    textPath.textContent = `${Array(repeats).fill(ribbonPhrase).join(" \u2665 ")} \u2665`;
     text.style.fontSize = "";
     const room = path.getTotalLength() * 0.99;
     const used = textPath.getComputedTextLength();
@@ -122,13 +134,20 @@
       return;
     }
     const base = parseFloat(getComputedStyle(text).fontSize);
-    const scale = Math.min(1.3, Math.max(0.7, room / used));
+    const scale = Math.min(1.3, Math.max(0.4, room / used));
     text.style.fontSize = `${base * scale}px`;
   }
 
-  fitRibbon();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitRibbon);
+  if (ribbonPhrase) {
+    fitRibbon();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitRibbon);
+    }
+    let ribbonTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(ribbonTimer);
+      ribbonTimer = setTimeout(fitRibbon, 150);
+    });
   }
 
   // RSVP ------------------------------------------------------------------
