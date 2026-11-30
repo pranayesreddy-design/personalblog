@@ -13,7 +13,7 @@ body::before { content: ""; display: block; height: var(--band-h); background: v
 @media (min-width: 48rem) { .hero-telugu { grid-column: 1 / -1; text-align: center; margin: 0; } }
 
 body { font-family: "EB Garamond", Georgia, serif; }
-.prose p, .intro-lede, .slot-head, .slot-venue, .rsvp-textarea, .rsvp-status { font-family: "EB Garamond", Georgia, serif; }
+.prose p, .intro-lede, .slot-head, .slot-venue, .rsvp-textarea, .rsvp-input, .rsvp-status { font-family: "EB Garamond", Georgia, serif; }
 .hero-names { font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(3.2rem, 18vw, 9rem); }
 .hero-names .amp { font-style: italic; text-transform: none; color: var(--accent); }
 .intro-greeting { font-style: italic; font-weight: 500; }
@@ -25,7 +25,10 @@ body { font-family: "EB Garamond", Georgia, serif; }
 .slot { padding: 1.1rem 1.2rem; border: 1px solid var(--accent); outline: 1px solid var(--accent); outline-offset: 4px; margin: 0 5px; }
 .slot + .slot { margin-top: 1.8rem; }
 .slot-name { font-family: var(--display); font-size: 1.35em; font-weight: 600; }
-.rsvp-textarea { background: rgba(255,255,255,.06); }
+/* Sunk into the silk rather than lifted off it: a lighter fill read as a grey
+   patch on the maroon. The gold hairline matches the event cards. */
+.rsvp-textarea, .rsvp-input { background: rgba(0,0,0,.2); border-color: rgba(226,184,100,.55); color: var(--body); font-size: 1.1rem; }
+.rsvp-textarea::placeholder, .rsvp-input::placeholder { color: var(--body); opacity: .5; font-style: italic; }
 .rsvp-choices input:checked + span, .rsvp-submit { color: var(--paper); }
 
 /* Motion layer colours, used only when invite-decor.js is on the page. */

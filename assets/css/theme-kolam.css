@@ -20,7 +20,7 @@ body::before { content: ""; display: block; height: var(--band-h); background: v
 .slot + .slot { margin-top: 1rem; }
 .slot-name { font-family: var(--display); font-weight: 400; font-size: 1.3em; }
 .rsvp-choices .rsvp-choice span, .rsvp-submit, .btn, .after-button, .after-calendar a { border-radius: 999px; }
-.rsvp-textarea { background: #fff; border-radius: 12px; }
+.rsvp-textarea, .rsvp-input { background: #fff; border-radius: 12px; }
 
 /* Motion layer colours, used only when invite-decor.js is on the page. */
 :root { --decor-1: #f29f05; --decor-2: #b33a2a; --decor-leaf: #2f6b3a; --decor-cord: #7a4a12;
