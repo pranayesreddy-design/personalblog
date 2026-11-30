@@ -9,6 +9,13 @@
   const RSVP_ENDPOINT =
     "https://script.google.com/macros/s/AKfycbyi9_FWTguAxE3EM3Ik3f2WWh_pJFJSUbdAJK8ud1La40zIRfeEARk-uMvohGGQ3pBKnA/exec";
 
+  // An invite should open on the names and the date, not wherever the guest
+  // was when they last reloaded, which is usually down at the RSVP.
+  if ("scrollRestoration" in history && !location.hash) {
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }
+
   // Reveal on scroll ------------------------------------------------------
 
   function revealAll(nodes) {
