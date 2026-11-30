@@ -20,6 +20,7 @@ import argparse
 import csv
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,6 +29,12 @@ GUESTS = REPO / "tools" / "invite" / "guests.csv"
 PHOTO_DIR = REPO / "assets" / "images" / "invite"
 
 SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+# Folder mode converts with macOS sips, so it also takes what an iPhone sends.
+FOLDER_SUFFIXES = SUFFIXES | {".heic", ".heif"}
+# Hidden inside each guest's folder. The folder name is for people and can be
+# renamed freely; the token in here is what decides whose photo it is.
+TAG = ".guest-token"
+LONG_EDGE = 1000
 
 # Files the generator owns rather than guests: never treat these as a guest
 # photo, and never overwrite them.
@@ -65,9 +72,116 @@ def load_guests(path):
     return rows
 
 
+def folder_label(row):
+    serial = (row.get("sno") or "").strip()
+    label = "%03d %s" % (int(serial), row["name"]) if serial.isdigit() else row["name"]
+    return re.sub(r"[/:]", "-", label).strip()
+
+
+def tagged_folders(root):
+    """{token: folder} for every guest folder under root."""
+    found = {}
+    for folder in sorted(root.iterdir()):
+        tag = folder / TAG
+        if folder.is_dir() and tag.is_file():
+            found[tag.read_text(encoding="utf-8").strip()] = folder
+    return found
+
+
+def make_folders(root, rows):
+    root.mkdir(parents=True, exist_ok=True)
+    existing = tagged_folders(root)
+    made = 0
+    for row in rows:
+        if row["token"] in existing:
+            continue
+        folder = root / folder_label(row)
+        if folder.exists():
+            print("   skipped %s: a folder by that name is already there" % folder.name)
+            continue
+        folder.mkdir()
+        (folder / TAG).write_text(row["token"] + "\n", encoding="utf-8")
+        made += 1
+    print("made %d guest folder(s) in %s (%d were already there)" % (made, root, len(existing)))
+    print("Drop one photo into each. Empty folders are fine: those guests get the")
+    print("photo of the two of you.")
+    return 0
+
+
+def import_folders(root, rows, into, dry_run):
+    """Place the one photo in each guest folder, converted to a JPEG.
+
+    Re-running only redoes folders whose photo is newer than the copy already
+    in place, so it is safe to run after every batch.
+    """
+    by_token = {row["token"]: row for row in rows}
+    planned, problems, empty, current = [], [], 0, 0
+    for token, folder in tagged_folders(root).items():
+        images = sorted(
+            p for p in folder.iterdir()
+            if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in FOLDER_SUFFIXES
+        )
+        others = [
+            p.name for p in folder.iterdir()
+            if p.is_file() and not p.name.startswith(".") and p not in images
+        ]
+        if others:
+            problems.append((folder.name, "not a photo this can read: %s" % ", ".join(others)))
+        if not images:
+            empty += 1
+            continue
+        if token not in by_token:
+            problems.append((folder.name, "no guest with this folder's token any more"))
+            continue
+        if len(images) > 1:
+            problems.append((folder.name, "%d photos; keep the one you want" % len(images)))
+            continue
+        target = into / (token + ".jpg")
+        if target.exists() and target.stat().st_mtime >= images[0].stat().st_mtime:
+            current += 1
+            continue
+        planned.append((images[0], target, by_token[token]["name"]))
+
+    print("%d photo(s) to place, %d already up to date, %d folder(s) still empty"
+          % (len(planned), current, empty))
+    for src, _, name in planned[:10]:
+        print("   %-24s %s" % (name[:24], src.name))
+    if len(planned) > 10:
+        print("   ... and %d more" % (len(planned) - 10))
+    if problems:
+        print("\n%d folder(s) need attention:" % len(problems))
+        for name, why in problems:
+            print("   %-28s %s" % (name[:28], why))
+    if dry_run:
+        print("\ndry run, nothing copied")
+        return 0
+
+    into.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for src, target, name in planned:
+        # The generator would otherwise find an older .png or .webp for the same
+        # guest and might show that instead.
+        for suffix in SUFFIXES - {".jpg"}:
+            stale = target.with_suffix(suffix)
+            if stale.exists():
+                stale.unlink()
+        result = subprocess.run(
+            ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82",
+             "-Z", str(LONG_EDGE), str(src), "--out", str(target)],
+            capture_output=True, text=True,
+        )
+        if result.returncode != 0 or not target.exists():
+            failed += 1
+            print("   could not convert %s for %s: %s" % (src.name, name, result.stderr.strip()))
+    print("\nplaced %d photo(s) in %s" % (len(planned) - failed, into))
+    print("This repo is public, so these photos will be visible to anyone who")
+    print("browses it once committed.")
+    return 1 if failed else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("folder", type=Path, help="folder of photos named after guests")
+    parser.add_argument("folder", type=Path, help="folder of photos named after guests, or of guest folders")
     parser.add_argument("--guests", type=Path, default=GUESTS)
     parser.add_argument("--into", type=Path, default=PHOTO_DIR)
     parser.add_argument("--dry-run", action="store_true")
@@ -76,15 +190,27 @@ def main(argv=None):
         action="store_true",
         help="overwrite a photo already in place for that guest",
     )
+    parser.add_argument(
+        "--make-folders",
+        action="store_true",
+        help="create one empty folder per guest to drop a photo into",
+    )
     args = parser.parse_args(argv)
+
+    rows = load_guests(args.guests)
+    if rows is None:
+        return 1
+    rows = [row for row in rows if not row["name"].lower().startswith("test guest")]
+
+    if args.make_folders:
+        return make_folders(args.folder, rows)
 
     if not args.folder.is_dir():
         print("error: %s is not a folder" % args.folder, file=sys.stderr)
         return 1
 
-    rows = load_guests(args.guests)
-    if rows is None:
-        return 1
+    if tagged_folders(args.folder):
+        return import_folders(args.folder, rows, args.into, args.dry_run)
 
     by_name = {}
     by_serial = {}

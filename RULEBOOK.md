@@ -430,6 +430,20 @@ python3 tools/invite/rename_photos.py ~/Desktop/guest-photos --dry-run
 python3 tools/invite/rename_photos.py ~/Desktop/guest-photos
 ```
 
+Or skip the renaming: make one folder per guest, drop a photo into each, and import.
+
+```bash
+python3 tools/invite/rename_photos.py --make-folders ~/Desktop/guest-photos
+python3 tools/invite/rename_photos.py ~/Desktop/guest-photos --dry-run
+python3 tools/invite/rename_photos.py ~/Desktop/guest-photos
+```
+
+Folders are named `020 Ajay` so they sort like the sheet, but the hidden `.guest-token`
+file inside each one decides whose photo it is, so renaming a folder is harmless.
+Photos are converted to JPEG at 1000px on the long edge with macOS `sips`, which also
+reads iPhone HEIC. Re-running only redoes folders whose photo changed; a folder with two
+photos is reported, not guessed. Re-run `--make-folders` after new guests are added.
+
 Tokens are random, so a folder of `rc66pchc.jpg` cannot be curated by hand. Nine first
 names repeat, so those files need the serial number in the name - `20 Ajay.jpg` or
 `Ajay-20.jpg`. An ambiguous name, a serial that does not match the name beside it, and
