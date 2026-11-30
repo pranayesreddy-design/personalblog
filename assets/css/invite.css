@@ -607,14 +607,16 @@ a {
 }
 
 /* Outlined rather than filled: the RSVP's Send is the page's one loud button,
-   and this is a convenience after the fact. */
-.after-ics {
+   and everything after it is a convenience. */
+.after-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
+  width: 100%;
   padding: 0.95rem 1.2rem;
   border: 1px solid var(--red);
+  background: transparent;
   color: var(--red);
   font-family: var(--sans);
   font-size: 0.74rem;
@@ -622,23 +624,29 @@ a {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.after-ics svg {
+.after-button svg {
   flex: none;
 }
 
-.after-ics:active {
+.after-button:active {
   background: var(--red);
   color: var(--paper);
 }
 
 @media (hover: hover) {
-  .after-ics:hover {
+  .after-button:hover {
     background: var(--red);
     color: var(--paper);
   }
+}
+
+.after-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 .after-ics[hidden] {

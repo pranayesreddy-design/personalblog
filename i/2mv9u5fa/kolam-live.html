@@ -311,7 +311,7 @@
           <div class="split-body">
             <div class="after-block">
               <h3 class="after-title">Save the dates</h3>
-              <a class="after-ics" data-after-ics href="#">
+              <a class="after-button after-ics" data-after-ics href="#">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 <span data-after-ics-label>Add to my calendar</span>
               </a>
@@ -332,16 +332,17 @@
               </ul>
             </div>
 
-            <div class="after-block">
+            <div class="after-block" data-for-event="cocktail">
               <h3 class="after-title">Request a song</h3>
               <p class="after-text">
-                What gets you on the dance floor? Every request goes to the DJ,
-                but we can't promise all of them will get played.
+                What gets you on the dance floor at the cocktail party? Every
+                request goes to the DJ, but we can't promise all of them will
+                get played.
               </p>
               <form class="after-song" data-song-form novalidate>
                 <label class="rsvp-label" for="song-request">Song and artist</label>
                 <input class="rsvp-input" id="song-request" name="song" maxlength="200" autocomplete="off" placeholder="e.g. Butta Bomma, Armaan Malik" />
-                <button class="rsvp-submit" type="submit">Send request</button>
+                <button class="after-button" type="submit">Send request</button>
                 <p class="rsvp-status" data-song-status role="status"></p>
               </form>
             </div>
