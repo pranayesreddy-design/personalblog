@@ -16,6 +16,10 @@
     window.scrollTo(0, 0);
   }
 
+  // Beside this file rather than beside the page, so it holds for guest pages
+  // and previews at any depth. Only readable while the script first runs.
+  const ICS_BASE = new URL("../ics/", document.currentScript.src);
+
   // Reveal on scroll ------------------------------------------------------
 
   function revealAll(nodes) {
@@ -269,6 +273,8 @@
 
   const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
+  // One served file per combination of events, from tools/invite/make_ics.py.
+
   function googleCalendarUrl(event) {
     const params = new URLSearchParams({
       action: "TEMPLATE",
@@ -280,26 +286,6 @@
     return `https://calendar.google.com/calendar/render?${params}`;
   }
 
-  function icsFile(events) {
-    const escape = (value) => value.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pranay and Shruti//Invite//EN"];
-    events.forEach((event) => {
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${event.key}-2027@krishnapranay.com`,
-        `DTSTAMP:${stamp(new Date())}`,
-        `DTSTART:${stamp(event.start)}`,
-        `DTEND:${stamp(event.end)}`,
-        `SUMMARY:${escape(`${event.name} · ${couple}`)}`,
-        `LOCATION:${escape(event.venue)}`,
-        `DESCRIPTION:${escape(event.map ? `Directions: ${event.map}` : "")}`,
-        "END:VEVENT"
-      );
-    });
-    lines.push("END:VCALENDAR");
-    return lines.join("\r\n");
-  }
-
   function showAfter(answer) {
     if (!afterNode) {
       return;
@@ -308,7 +294,13 @@
     if (afterNode.hidden) {
       return;
     }
-    const going = answer.events.map(scheduleEvent).filter(Boolean);
+    // Schedule order, not answer order, so the file name always matches one
+    // make_ics.py wrote.
+    const going = Array.from(document.querySelectorAll("li[data-event-key]"))
+      .map((slot) => slot.dataset.eventKey)
+      .filter((key) => answer.events.indexOf(key) !== -1)
+      .map(scheduleEvent)
+      .filter(Boolean);
 
     const list = afterNode.querySelector("[data-after-calendar]");
     if (list) {
@@ -327,7 +319,7 @@
     const ics = afterNode.querySelector("[data-after-ics]");
     if (ics) {
       ics.hidden = !going.length;
-      ics.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFile(going))}`;
+      ics.href = new URL(`${going.map((event) => event.key).join("-")}.ics`, ICS_BASE).href;
     }
 
     const keys = answer.events;

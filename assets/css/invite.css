@@ -591,21 +591,23 @@ a {
 }
 
 .after-ics {
-  display: inline-block;
-  margin-top: 0.3rem;
-  padding: 0.35rem 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--red);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 0.3em;
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }
 
 .after-ics[hidden] {
   display: none;
+}
+
+.after-hint {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 0.92rem;
+  color: var(--body);
+}
+
+.after-google .after-calendar {
+  margin-top: 0.6rem;
 }
 
 /* RSVP -------------------------------------------------------------------- */
