@@ -191,8 +191,9 @@
   // cover, longest at the edge, each swaying on its own beat.
   function jasmine(hero) {
     // On a wide screen the kicker and the date sit under the strings, at the
-    // far left and right of the cover, so the strings stop short of them.
-    const lengths = window.innerWidth < 768 ? [58, 40, 26] : [27, 21, 16, 12];
+    // far left and right of the cover, so the strings stop short of them. On
+    // a phone, two short strings a side: three long ones walled in the names.
+    const lengths = window.innerWidth < 768 ? [30, 19] : [27, 21, 16, 12];
     ["left", "right"].forEach((side) => {
       const wrap = box(`plus-jasmine plus-jasmine--${side}`);
       lengths.forEach((length, i) => {

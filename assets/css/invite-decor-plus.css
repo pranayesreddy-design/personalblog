@@ -228,7 +228,7 @@
 /* Painted artwork (<html data-art="painted">) ------------------------------ */
 
 .plus-elephants--painted {
-  width: min(200px, 52vw);
+  width: min(150px, 40vw);
 }
 
 .plus-ele-img {
@@ -238,7 +238,7 @@
 }
 
 .plus-banana--painted {
-  height: 30svh;
+  height: 22svh;
   aspect-ratio: 560 / 718;
 }
 
@@ -262,7 +262,7 @@
 }
 
 .plus-jasmine {
-  --w: 24px;
+  --w: 20px;
   position: absolute;
   top: 0;
   z-index: 0;
@@ -308,15 +308,15 @@
 }
 
 .plus-bell--painted {
-  width: 34px;
+  width: 28px;
 }
 
 .plus-bell--painted.plus-bell--left {
-  left: 6.6rem;
+  left: 4.4rem;
 }
 
 .plus-bell--painted.plus-bell--right {
-  right: 6.6rem;
+  right: 4.4rem;
 }
 
 .plus-bell--painted img {
