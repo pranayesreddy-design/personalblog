@@ -21,7 +21,7 @@ body::before { height: 86px; background: url("data:image/svg+xml,%3Csvg xmlns='h
 .slot { background: linear-gradient(135deg, #ffe2b3, #ffd0dc); border-radius: 14px; padding: 1.1rem 1.2rem; }
 .slot + .slot { margin-top: 1rem; }
 .slot-name { font-family: var(--display); font-weight: 500; font-size: 1.3em; }
-.rsvp-choices .rsvp-choice span, .rsvp-submit, .btn, .rsvp-textarea, .rsvp-done { border-radius: 12px; }
+.rsvp-choices .rsvp-choice span, .rsvp-submit, .btn, .rsvp-textarea, .rsvp-input, .rsvp-done, .after-ics, .after-calendar a { border-radius: 12px; }
 
 /* Motion layer colours, used only when invite-decor.js is on the page. The
    swaying garland replaces the still one drawn at the top of the page. */

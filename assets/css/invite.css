@@ -540,7 +540,7 @@ a {
 
 .after-block {
   max-width: 34rem;
-  margin: 0 0 2.4rem;
+  margin: 0 0 3.6rem;
 }
 
 .after-block:last-child {
@@ -548,7 +548,7 @@ a {
 }
 
 .after-title {
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.2rem;
   font-family: var(--display);
   font-size: clamp(1.35rem, 5vw, 1.7rem);
   font-weight: 400;
@@ -606,24 +606,54 @@ a {
   color: var(--red);
 }
 
+/* Outlined rather than filled: the RSVP's Send is the page's one loud button,
+   and this is a convenience after the fact. */
 .after-ics {
-  display: block;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.after-ics svg {
+  flex: none;
+}
+
+.after-ics:active {
+  background: var(--red);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .after-ics:hover {
+    background: var(--red);
+    color: var(--paper);
+  }
 }
 
 .after-ics[hidden] {
   display: none;
 }
 
-.after-hint {
-  margin: 0.6rem 0 0.4rem;
-  font-size: 0.92rem;
-  color: var(--body);
+.after-google {
+  display: block;
+  margin-top: 0.9rem;
+  text-align: center;
 }
 
 .after-google .after-calendar {
-  margin-top: 0.6rem;
+  margin-top: 0.7rem;
+  text-align: left;
 }
 
 /* RSVP -------------------------------------------------------------------- */

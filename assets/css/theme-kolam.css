@@ -19,7 +19,7 @@ body::before { content: ""; display: block; height: var(--band-h); background: v
 .slot { background: #fff; border-left: 4px solid #d99a1f; padding: 1rem 1.1rem; box-shadow: 0 1px 0 #ead9b8; }
 .slot + .slot { margin-top: 1rem; }
 .slot-name { font-family: var(--display); font-weight: 400; font-size: 1.3em; }
-.rsvp-choices .rsvp-choice span, .rsvp-submit, .btn { border-radius: 999px; }
+.rsvp-choices .rsvp-choice span, .rsvp-submit, .btn, .after-ics, .after-calendar a { border-radius: 999px; }
 .rsvp-textarea { background: #fff; border-radius: 12px; }
 
 /* Motion layer colours, used only when invite-decor.js is on the page. */

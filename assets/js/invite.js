@@ -320,6 +320,10 @@
     if (ics) {
       ics.hidden = !going.length;
       ics.href = new URL(`${going.map((event) => event.key).join("-")}.ics`, ICS_BASE).href;
+      const label = ics.querySelector("[data-after-ics-label]");
+      if (label) {
+        label.textContent = going.length > 1 ? `Add all ${going.length} to my calendar` : "Add to my calendar";
+      }
     }
 
     const keys = answer.events;
