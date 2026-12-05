@@ -710,7 +710,7 @@
     const tipList = stringList(`${base}.tips`, { label: "tip", from: warn && !editing ? 1 : 0 });
     const links = linkList(`${base}.links`);
     const price = outfit.listedPrice || editing
-      ? h("p", { class: "price" }, "Listed at ", text("span", `${base}.outfit.listedPrice`, { placeholder: "price, if known" }))
+      ? h("p", { class: "price" }, "Price: ", text("span", `${base}.outfit.listedPrice`, { placeholder: "price, if known" }))
       : null;
 
     return h("article", { class: when.priority ? "card is-priority" : "card", id: look.id },
@@ -730,11 +730,13 @@
       text("p", `${base}.concept`, { class: "concept", placeholder: "The idea, in a few words" }),
       h("div", { class: "outfit" },
         text("p", `${base}.outfit.name`, { class: "outfit-name", placeholder: "Outfit" }),
-        outfit.designer || outfit.retailer || editing
+        editing
           ? h("p", { class: "muted" },
               text("span", `${base}.outfit.designer`, { placeholder: "Designer" }), " at ",
               text("span", `${base}.outfit.retailer`, { placeholder: "Shop" }))
-          : null),
+          : outfit.designer || outfit.retailer
+            ? h("p", { class: "muted" }, [...new Set([outfit.designer, outfit.retailer].filter(Boolean))].join(" at "))
+            : null),
       swatches(base),
       partner(look),
       recommendation(look, base),
