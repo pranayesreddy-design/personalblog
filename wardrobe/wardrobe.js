@@ -89,6 +89,16 @@
         return;
       }
       const keys = path.split(".");
+      // Looks are found by id, not position: the newer copy may have gained
+      // or lost one, and an edit must land on the same event.
+      if (keys[0] === "looks" && keys.length > 1) {
+        const look = (source.looks || [])[keys[1]];
+        const at = look ? (result.looks || []).findIndex((item) => item.id === look.id) : -1;
+        if (at < 0) {
+          return;
+        }
+        keys[1] = String(at);
+      }
       const last = keys.pop();
       const parent = get(keys.join("."), result);
       if (parent && typeof parent === "object") {
