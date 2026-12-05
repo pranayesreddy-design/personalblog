@@ -144,7 +144,7 @@ h3 {
   margin: 0.4rem 0 0.8rem;
 }
 
-.together .pair {
+.pair {
   display: flex;
   gap: 0.6rem;
   align-items: center;

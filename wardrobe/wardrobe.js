@@ -554,21 +554,31 @@
       h("div", { class: "guide-grid" }, blocks));
   }
 
+  function colourCell(look) {
+    if (decided(look) && look.colour && look.colour.name) {
+      return h("div", { class: "pair" }, dots(look.colour, "small"), h("span", {}, look.colour.name));
+    }
+    if (look.recommended) {
+      return h("div", { class: "pair suggested" }, dots(look.recommended.colour, "small"),
+        h("span", {}, h("span", { class: "muted" }, "Suggested: "), look.recommended.colour.name));
+    }
+    return h("span", { class: "muted" }, "Not decided yet");
+  }
+
   function overview() {
     const rows = sortedLooks().map(({ look, index, when }) => {
       const base = `looks.${index}`;
       return h("tr", {},
         h("td", {}, when.dateLabel),
         h("td", {}, h("a", { href: `#${look.id}` }, when.event), when.priority ? h("span", { class: "badge" }, "Priority") : null),
-        text("td", `${base}.typicalChoice`),
+        h("td", {}, colourCell(look)),
         text("td", `${base}.concept`));
     });
-    const typical = data.meta.role === "bride" ? "What most brides wear" : "What most grooms wear";
     return h("section", { class: "section", "aria-labelledby": "overview-title" },
       h("h2", { id: "overview-title" }, "At a glance"),
       h("div", { class: "table-scroll" },
         h("table", {},
-          h("thead", {}, h("tr", {}, ["Date", "Event", typical, "This look"].map((label) => h("th", { scope: "col" }, label)))),
+          h("thead", {}, h("tr", {}, ["Date", "Event", "Colour", "This look"].map((label) => h("th", { scope: "col" }, label)))),
           h("tbody", {}, rows))));
   }
 
