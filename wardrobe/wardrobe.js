@@ -428,7 +428,8 @@
         notes: []
       },
       notes: { title: "Notes", fit: [], decided: [], questions: [] },
-      looks: groom.looks.map((look) => ({
+      // The groom's own ceremony; the bride is not part of it.
+      looks: groom.looks.filter((look) => look.id !== "pellikoduku").map((look) => ({
         id: look.id,
         date: look.date,
         order: look.order,
@@ -754,7 +755,9 @@
   function together() {
     const bride = docs.bride ? docs.bride.data : null;
     const cell = (look) => h("td", {},
-      decided(look)
+      !look
+        ? h("span", { class: "muted" }, "Not her event")
+        : decided(look)
         ? h("div", { class: "pair" }, dots(look.colour), h("div", {},
             h("strong", {}, (look.colour && look.colour.name) || look.outfit.name),
             look.outfit && look.outfit.name && look.colour && look.colour.name ? h("div", { class: "muted" }, look.outfit.name) : null))
