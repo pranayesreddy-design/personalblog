@@ -604,6 +604,36 @@
       h("span", {}, (theirs.colour && theirs.colour.name) || theirs.outfit.name));
   }
 
+  // A suggestion kept apart from the look itself, so it never overwrites a
+  // choice. Once she has chosen, it folds away rather than disappearing.
+  function recommendation(look, base) {
+    const reco = look.recommended;
+    if (!reco || tab !== "bride") {
+      return null;
+    }
+    const body = [
+      h("div", { class: "reco-pick" }, dots(reco.colour, "small"), h("strong", {}, reco.colour.name)),
+      h("p", {}, reco.outfit),
+      h("p", { class: "muted" }, reco.why),
+      h("button", {
+        type: "button",
+        class: "add",
+        onclick: () => {
+          set(`${base}.colour`, clone(reco.colour));
+          set(`${base}.outfit.name`, reco.outfit);
+          if (!look.concept) {
+            set(`${base}.concept`, reco.colour.name);
+          }
+          render();
+        }
+      }, decided(look) ? "Use this instead" : "Use this")
+    ];
+    const label = h("span", { class: "reco-label" }, "Recommended by Pranay's agent");
+    return decided(look)
+      ? h("details", { class: "reco" }, h("summary", {}, label), body)
+      : h("div", { class: "reco" }, label, body);
+  }
+
   function alternatives(base) {
     const path = `${base}.alternatives`;
     const items = get(path) || [];
@@ -648,7 +678,7 @@
 
     if (!editing && !decided(look) && !look.concept) {
       return h("article", { class: when.priority ? "card is-priority is-empty" : "card is-empty", id: look.id },
-        context, title, h("p", { class: "muted" }, "Not decided yet."), partner(look));
+        context, title, h("p", { class: "muted" }, "Not decided yet."), partner(look), recommendation(look, base));
     }
 
     const photo = look.photo
@@ -686,6 +716,7 @@
           : null),
       swatches(base),
       partner(look),
+      recommendation(look, base),
       warn && !editing ? h("p", { class: "warn" }, h("strong", {}, "Check before ordering: "), tips[0]) : null,
       look.footwear || editing ? h("dl", { class: "facts" }, h("dt", {}, "Shoes"), text("dd", `${base}.footwear`)) : null,
       fit && h("div", { class: "block" }, h("h4", {}, "Fit"), fit),
@@ -727,7 +758,10 @@
         ? h("div", { class: "pair" }, dots(look.colour), h("div", {},
             h("strong", {}, (look.colour && look.colour.name) || look.outfit.name),
             look.outfit && look.outfit.name && look.colour && look.colour.name ? h("div", { class: "muted" }, look.outfit.name) : null))
-        : h("span", { class: "muted" }, "Not decided yet"));
+        : look && look.recommended
+          ? h("div", { class: "pair suggested" }, dots(look.recommended.colour), h("div", {},
+              h("span", { class: "muted" }, "Suggested: "), look.recommended.colour.name))
+          : h("span", { class: "muted" }, "Not decided yet"));
     const rows = sortedLooks(docs.groom.data).map(({ look, when }) => h("tr", {},
       h("td", {}, when.dateLabel),
       h("td", {}, when.event, when.priority ? h("span", { class: "badge" }, "Priority") : null),
