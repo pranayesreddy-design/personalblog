@@ -544,6 +544,7 @@
     const blocks = [
       block("Fit", "notes.fit", "fit detail"),
       block("Decided", "notes.decided", "decision"),
+      block("Before the wedding", "notes.prep", "reminder"),
       block("Still to find out", "notes.questions", "question")
     ].filter(Boolean);
     if (!blocks.length) {
