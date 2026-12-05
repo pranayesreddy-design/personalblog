@@ -24,3 +24,13 @@
 *.pem
 
 .DS_Store
+
+# Local mocks of real guest pages, for review only. Never commit.
+/i/mock-*/
+
+# Source brief for /wardrobe. Holds private fit notes; the site uses wardrobe/wardrobe.json.
+/wedding/
+
+# Private wardrobe content. The page code is public; the content lives in the
+# guest sheet and is reached with a key that is never committed.
+/wardrobe/*.json

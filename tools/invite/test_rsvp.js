@@ -60,6 +60,11 @@ var ContentService = {
   MimeType: { JSON: "json" },
   createTextOutput: function (t) { return { text: t, setMimeType: function () { return this; } }; }
 };
+var Utilities = {
+  DigestAlgorithm: { SHA_256: "sha256" },
+  Charset: { UTF_8: "utf8" },
+  computeDigest: function (alg, s) { return s.split("").map(function (c) { return c.charCodeAt(0); }); }
+};
 var LockService = { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
 var console = { error: function (e) { lastError = String(e); } };
 var lastError = "";
@@ -232,6 +237,43 @@ expect("the Songs tab is never searched for guests", findGuest(book, "grid1234")
 expect("head counts follow the importer's rules",
   [headCount(""), headCount(0), headCount("0"), headCount(1.5), headCount("2"), headCount("Yes"), headCount("maybe")],
   [0, 0, 0, 2, 2, 1, 0]);
+
+// Private wardrobe page ----------------------------------------------------------
+
+// jsc has no SHA-256, so the mock digest is the key's own character codes and
+// the expected hash is pointed at a test key.
+var WKEY = "test-key-0123456789abcdef";
+WARDROBE_KEY_SHA256 = WKEY.split("").map(function (c) { return ("0" + c.charCodeAt(0).toString(16)).slice(-2); }).join("");
+
+function wget(params) { return JSON.parse(doGet({ parameter: params }).text); }
+function wpost(body) { return post(Object.assign({ kind: "wardrobe", key: WKEY }, body)); }
+
+expect("a wardrobe GET needs the key", wget({ wardrobe: "1", key: "wrong-key-0123456789abc" }), { ok: false, error: "bad key" });
+expect("a wardrobe GET with no key is refused", wget({ wardrobe: "1" }), { ok: false, error: "bad key" });
+expect("a wardrobe POST needs the key", post({ kind: "wardrobe", key: "nope", doc: "groom", rev: 0, data: {} }), { ok: false, error: "bad key" });
+expect("only the two documents exist", wpost({ doc: "other", rev: 0, data: {} }), { ok: false, error: "bad doc" });
+expect("a document must be an object", wpost({ doc: "groom", rev: 0, data: [1] }), { ok: false, error: "bad data" });
+expect("nothing stored yet", wget({ wardrobe: "1", key: WKEY }), { ok: true, docs: {} });
+
+expect("the first save of a document", wpost({ doc: "groom", rev: 0, data: { title: "=SUM(A1)", n: 1 } }), { ok: true, rev: 1 });
+var wardrobe = book.getSheetByName("Wardrobe");
+expect("its cells start with ~ so Sheets never reads a formula", wardrobe.rows[1][3].charAt(0), "~");
+expect("a save based on an old version is refused", wpost({ doc: "groom", rev: 0, data: { n: 2 } }), { ok: false, error: "stale", rev: 1 });
+expect("a save based on the latest version goes through", wpost({ doc: "groom", rev: 1, data: { n: 3 } }), { ok: true, rev: 2 });
+expect("the two documents are versioned separately", wpost({ doc: "bride", rev: 0, data: { n: 9 } }), { ok: true, rev: 1 });
+
+var docs = wget({ wardrobe: "1", key: WKEY }).docs;
+expect("GET returns the latest of each", [docs.groom.data, docs.groom.rev, docs.bride.data], [{ n: 3 }, 2, { n: 9 }]);
+expect("one row per document, not one per save", wardrobe.rows.length, 3);
+expect("revs=1 returns only the versions", wget({ wardrobe: "1", key: WKEY, revs: "1" }), { ok: true, revs: { groom: 2, bride: 1 } });
+
+var big = { text: new Array(100001).join("z") };
+wpost({ doc: "groom", rev: 2, data: big });
+expect("a long document spans several cells", wardrobe.rows[1].length > 4, true);
+expect("and reads back whole", wget({ wardrobe: "1", key: WKEY }).docs.groom.data.text.length, 100000);
+wpost({ doc: "groom", rev: 3, data: { n: 4 } });
+expect("shrinking it blanks the cells it no longer needs", wget({ wardrobe: "1", key: WKEY }).docs.groom.data, { n: 4 });
+expect("the Wardrobe tab is never searched for guests", shouldSkip("Wardrobe"), true);
 
 out.push("");
 out.push(failed ? failed + " FAILED" : "all passed");

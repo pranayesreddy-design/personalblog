@@ -28,7 +28,19 @@
 // anyway, so an unrelated tab costs nothing but a read.
 var RSVP_SHEET = "RSVPs";
 var SONG_SHEET = "Songs";
-var SKIP_SHEETS = [RSVP_SHEET, SONG_SHEET];
+var WARDROBE_SHEET = "Wardrobe";
+var SKIP_SHEETS = [RSVP_SHEET, SONG_SHEET, WARDROBE_SHEET];
+
+// The private wardrobe page (wardrobe/ in the site) keeps its content here
+// rather than in the public repo. Only the SHA-256 of its key is in this file,
+// so the repo being public does not give the key away.
+var WARDROBE_KEY_SHA256 = "54f554ec073ecc49463ed7fda547d7fe43410db063454cf8b9daa9fe0d3dc5b1";
+var WARDROBE_DOCS = ["groom", "bride"];
+// A cell holds at most 50,000 characters, so a document spans as many cells
+// as it needs. Each piece starts with "~" so Sheets never reads one as a
+// formula, number or date.
+var WARDROBE_CHUNK = 45000;
+var WARDROBE_MAX = 400000;
 
 var SONG_HEADERS = ["received_at", "token", "name", "side", "song"];
 var SONG_MAX = 200;
@@ -87,6 +99,9 @@ function reply(payload) {
  * as a POST, so the endpoint cannot be used to list who has replied.
  */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.wardrobe) {
+    return wardrobeGet(e.parameter);
+  }
   var token = String((e && e.parameter && e.parameter.token) || "").trim();
   if (!token) {
     return reply({ ok: true, service: "wedding-rsvp" });
@@ -220,6 +235,10 @@ function doPost(e) {
       return reply({ ok: false, error: "bad json" });
     }
 
+    if (data && data.kind === "wardrobe") {
+      return wardrobePost(data);
+    }
+
     var token = String(data.token || "").trim();
     var attending = String(data.attending || "").trim();
     var isSong = data.kind === "song";
@@ -285,6 +304,131 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---- Private wardrobe page -----------------------------------------------------
+
+function wardrobeKeyOk(key) {
+  key = String(key || "");
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(key)) {
+    return false;
+  }
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key, Utilities.Charset.UTF_8);
+  var hex = "";
+  for (var i = 0; i < bytes.length; i++) {
+    hex += ("0" + ((bytes[i] + 256) % 256).toString(16)).slice(-2);
+  }
+  return hex === WARDROBE_KEY_SHA256;
+}
+
+/** Every stored document as { doc: { rev, saved_at, data } }. */
+function readWardrobe(book) {
+  var docs = {};
+  var sheet = book.getSheetByName(WARDROBE_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) {
+    return docs;
+  }
+  var values = sheet.getDataRange().getValues();
+  for (var row = 1; row < values.length; row++) {
+    var name = String(values[row][0] || "");
+    if (WARDROBE_DOCS.indexOf(name) === -1) {
+      continue;
+    }
+    var json = "";
+    for (var col = 3; col < values[row].length; col++) {
+      json += String(values[row][col] || "").replace(/^~/, "");
+    }
+    try {
+      var when = values[row][2];
+      docs[name] = {
+        rev: Number(values[row][1]) || 0,
+        saved_at: when instanceof Date ? when.toISOString() : String(when || ""),
+        data: JSON.parse(json),
+        row: row + 1,
+        width: values[row].length
+      };
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  return docs;
+}
+
+/** ?wardrobe=1&key=... for every document, plus &revs=1 for just their versions. */
+function wardrobeGet(params) {
+  if (!wardrobeKeyOk(params.key)) {
+    return reply({ ok: false, error: "bad key" });
+  }
+  try {
+    var docs = readWardrobe(SpreadsheetApp.getActiveSpreadsheet());
+    var out = {};
+    for (var name in docs) {
+      out[name] = params.revs ? docs[name].rev : { rev: docs[name].rev, saved_at: docs[name].saved_at, data: docs[name].data };
+    }
+    return reply(params.revs ? { ok: true, revs: out } : { ok: true, docs: out });
+  } catch (err) {
+    console.error(err);
+    return reply({ ok: false, error: "server" });
+  }
+}
+
+/**
+ * Replace one document, only if the page saw the latest version of it. A page
+ * that was behind gets "stale" and the current version number, and merges its
+ * own edits onto the newer copy before trying again, so two people editing at
+ * once never silently undo each other. Runs under doPost's lock.
+ */
+function wardrobePost(data) {
+  if (!wardrobeKeyOk(data.key)) {
+    return reply({ ok: false, error: "bad key" });
+  }
+  var name = String(data.doc || "");
+  if (WARDROBE_DOCS.indexOf(name) === -1) {
+    return reply({ ok: false, error: "bad doc" });
+  }
+  if (!data.data || typeof data.data !== "object" || Object.prototype.toString.call(data.data) === "[object Array]") {
+    return reply({ ok: false, error: "bad data" });
+  }
+  var json = JSON.stringify(data.data);
+  if (json.length > WARDROBE_MAX) {
+    return reply({ ok: false, error: "too big" });
+  }
+
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var current = readWardrobe(book)[name];
+  var rev = current ? current.rev : 0;
+  if (Number(data.rev) !== rev) {
+    return reply({ ok: false, error: "stale", rev: rev });
+  }
+
+  var sheet = book.getSheetByName(WARDROBE_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(WARDROBE_SHEET);
+    // Out of sight for anyone else with the guest sheet open.
+    if (typeof sheet.hideSheet === "function") {
+      sheet.hideSheet();
+    }
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["doc", "rev", "saved_at", "json"]);
+    sheet.setFrozenRows(1);
+  }
+
+  var cells = [name, rev + 1, new Date()];
+  for (var at = 0; at < json.length; at += WARDROBE_CHUNK) {
+    cells.push("~" + json.slice(at, at + WARDROBE_CHUNK));
+  }
+  if (!current) {
+    sheet.appendRow(cells);
+  } else {
+    // Blank any cells a longer earlier version used, or they would be read
+    // back onto the end of this one.
+    var width = Math.max(cells.length, current.width);
+    for (var col = 0; col < width; col++) {
+      sheet.getRange(current.row, col + 1).setValue(col < cells.length ? cells[col] : "");
+    }
+  }
+  return reply({ ok: true, rev: rev + 1 });
 }
 
 function shouldSkip(name) {

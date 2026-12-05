@@ -1,0 +1,676 @@
+:root {
+  --paper: #faf5ec;
+  --card: #fffdf8;
+  --ink: #2b2320;
+  --muted: #6e625a;
+  --wine: #7d2238;
+  --gold: #a8812f;
+  --line: #e6dccb;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --body: "Lora", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.15rem 7rem;
+}
+
+.loading {
+  color: var(--muted);
+}
+
+a {
+  color: var(--wine);
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--wine);
+}
+
+/* Tabs ---------------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 2rem;
+  padding: 0.3rem;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.tab {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.tab[aria-current="page"] {
+  background: var(--wine);
+  color: #fff;
+}
+
+.partner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 0.88rem;
+}
+
+.partner-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.swatches.small .swatch {
+  width: 1rem;
+  height: 1rem;
+}
+
+.card.is-empty > .muted {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.together .pair {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: 12rem;
+}
+
+/* Header -------------------------------------------------------------------- */
+
+.head {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.kicker {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.head h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 9vw, 4.2rem);
+}
+
+.head-links {
+  margin-top: 1rem;
+}
+
+/* Sections ------------------------------------------------------------------ */
+
+.section {
+  margin-top: 3rem;
+}
+
+.section h2 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td:first-child {
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* Colour guide ------------------------------------------------------------------ */
+
+.lede {
+  max-width: 44rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.08rem;
+}
+
+.guide-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.6rem 0 2rem;
+}
+
+.guide-block {
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.guide-block h3,
+.guide-sub {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.guide-block .points li {
+  margin: 0.45rem 0;
+}
+
+.guide-sub {
+  margin-bottom: 0.9rem;
+}
+
+/* Cards ----------------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.3rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  scroll-margin-top: 1rem;
+}
+
+.card.is-priority {
+  border-color: var(--wine);
+  box-shadow: inset 4px 0 0 var(--wine);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--wine);
+  color: #fff;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.priority-toggle {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.photo {
+  display: block;
+  width: calc(100% + 2.5rem);
+  max-height: 22rem;
+  margin: -1.3rem -1.25rem 1.1rem;
+  border-radius: 14px 14px 0 0;
+  object-fit: cover;
+}
+
+.context {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.card h3 {
+  margin: 0.3rem 0 0.2rem;
+  font-size: 1.75rem;
+}
+
+.concept {
+  margin: 0 0 0.9rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.outfit-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.outfit .muted {
+  margin: 0.1rem 0 0;
+}
+
+.colour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.swatches {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.colour-name {
+  font-size: 0.95rem;
+}
+
+.warn {
+  margin: 0.8rem 0 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid var(--wine);
+  background: #f7e9e6;
+  font-size: 0.93rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.8rem;
+  margin: 0.8rem 0 0;
+}
+
+.facts dt,
+.block h4 {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 0.2rem;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.block {
+  margin-top: 0.9rem;
+}
+
+.points {
+  margin: 0.3rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.points li {
+  margin: 0.2rem 0;
+}
+
+.links {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  margin: 0.25rem 0;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--wine);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  color: var(--wine);
+}
+
+.button:hover {
+  background: var(--wine);
+  color: var(--paper);
+}
+
+.price {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.more {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+
+.more summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--wine);
+}
+
+.alts {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alts li {
+  margin-bottom: 0.8rem;
+}
+
+.alts .muted {
+  display: block;
+}
+
+.alts p {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+}
+
+.alt-name {
+  font-weight: 600;
+}
+
+.stores {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stores li {
+  position: relative;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.stores strong,
+.stores .muted {
+  display: block;
+}
+
+.stores p {
+  margin: 0.3rem 0 0;
+}
+
+.foot {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.foot p {
+  margin: 0.3rem 0;
+}
+
+/* Editing ---------------------------------------------------------------------- */
+
+.editable {
+  outline: 1px dashed rgba(125, 34, 56, 0.35);
+  outline-offset: 2px;
+  border-radius: 3px;
+  cursor: text;
+}
+
+.editable:focus {
+  outline: 2px solid var(--wine);
+  background: #fff;
+}
+
+.editable:empty::before {
+  content: attr(data-placeholder);
+  color: #b3a89c;
+  font-style: italic;
+}
+
+.url-input {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.photo-edit label,
+.cta-label {
+  display: block;
+  width: 100%;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.photo-edit {
+  margin-bottom: 0.9rem;
+}
+
+.add,
+.remove {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--wine);
+  cursor: pointer;
+}
+
+.add {
+  margin-top: 0.3rem;
+  padding: 0.3rem 0;
+  font-size: 0.85rem;
+}
+
+.remove {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.remove:hover {
+  opacity: 1;
+}
+
+.link-edit,
+.alt-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+}
+
+.link-edit .url-input,
+.alt-edit .url-input {
+  flex: 1 1 12rem;
+  margin-top: 0;
+}
+
+.swatch-edit {
+  display: inline-flex;
+  align-items: center;
+}
+
+.swatch-edit input {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.stores .remove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+/* The bar ------------------------------------------------------------------------ */
+
+.bar {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.bar-note {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(43, 35, 32, 0.85);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.bar button {
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(43, 35, 32, 0.18);
+}
+
+.bar-main {
+  border: 1px solid var(--wine);
+  background: var(--wine);
+  color: #fff;
+}
+
+.bar-quiet {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+/* Wider screens ---------------------------------------------------------------- */
+
+@media (min-width: 44rem) {
+  .wrap {
+    padding: 3.5rem 2rem 7rem;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  .guide-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 70rem) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stores {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
