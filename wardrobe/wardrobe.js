@@ -741,7 +741,11 @@
       partner(look),
       recommendation(look, base),
       warn && !editing ? h("p", { class: "warn" }, h("strong", {}, "Check before ordering: "), tips[0]) : null,
-      look.footwear || editing ? h("dl", { class: "facts" }, h("dt", {}, "Shoes"), text("dd", `${base}.footwear`)) : null,
+      look.footwear || look.watch || editing
+        ? h("dl", { class: "facts" },
+            look.footwear || editing ? [h("dt", {}, "Shoes"), text("dd", `${base}.footwear`)] : null,
+            look.watch || editing ? [h("dt", {}, "Watch"), text("dd", `${base}.watch`, { placeholder: "Which watch" })] : null)
+        : null,
       fit && h("div", { class: "block" }, h("h4", {}, "Fit"), fit),
       tipList && h("div", { class: "block" }, h("h4", {}, "Notes"), tipList),
       links && h("div", { class: "block" }, h("h4", {}, "Links"), links),
