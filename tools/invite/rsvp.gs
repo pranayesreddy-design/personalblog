@@ -524,6 +524,14 @@ var EVENT_RSVP = [
     key: "wedding",
     invite: ["wedding", "marriage", "themarriage", "muhurtham", "weddingconfidence"],
     rsvp: ["rsvpwedding", "rsvpmarriage"]
+  },
+  {
+    // Every guest is invited, so it has no invite column of its own. The head
+    // count is the largest across the other events.
+    key: "reception",
+    everyone: true,
+    invite: [],
+    rsvp: ["rsvpreception"]
   }
 ];
 
@@ -624,8 +632,16 @@ function markGuestResponded(guest, attending, when, events, note, previous) {
     if (rsvpCol < 0) {
       continue;
     }
-    var inviteCol = firstIndexOf(index, event.invite);
-    var invited = inviteCol >= 0 ? headCount(cells[inviteCol]) : 0;
+    var invited = 0;
+    if (event.everyone) {
+      for (var j = 0; j < EVENT_RSVP.length; j++) {
+        var col = firstIndexOf(index, EVENT_RSVP[j].invite);
+        invited = Math.max(invited, col >= 0 ? headCount(cells[col]) : 0);
+      }
+    } else {
+      var inviteCol = firstIndexOf(index, event.invite);
+      invited = inviteCol >= 0 ? headCount(cells[inviteCol]) : 0;
+    }
     if (!invited) {
       continue;
     }

@@ -88,18 +88,21 @@ ALIASES = {
 
 # Every event the invite knows about, in the order the schedule shows them.
 # Must match data-event-key in the template.
-EVENT_KEYS = ("pellikoduku", "haldi", "cocktail", "mehendi", "wedding")
+EVENT_KEYS = ("pellikoduku", "haldi", "cocktail", "mehendi", "wedding", "reception")
 
 # Events with no column of their own: Haldi is the afternoon before the
 # cocktail party, at the same resort, for the same guests.
 DERIVED_EVENTS = {"haldi": "cocktail"}
+
+# Events with no column of their own that every invited guest gets.
+EVERYONE_EVENTS = ("reception",)
 
 # Keys from before Haldi and Mehendi were separate events. An explicit
 # events_invited list may still hold them.
 LEGACY_KEYS = {"haldimehendi": "mehendi"}
 
 # The events the sheet is expected to have a column for.
-GRID_KEYS = tuple(key for key in EVENT_KEYS if key not in DERIVED_EVENTS)
+GRID_KEYS = tuple(key for key in EVENT_KEYS if key not in DERIVED_EVENTS and key not in EVERYONE_EVENTS)
 
 # Tabs left out of the import for now. Shruti's side is still being filled in:
 # only 7 of 42 rows have any event marked, so importing it mostly produces
@@ -570,6 +573,8 @@ def normalise_events(value):
     for derived, source in DERIVED_EVENTS.items():
         if source in keys:
             keys.add(derived)
+    if keys:
+        keys.update(EVERYONE_EVENTS)
     known = [key for key in EVENT_KEYS if key in keys]
     return " ".join(known + sorted(keys - set(EVENT_KEYS)))
 

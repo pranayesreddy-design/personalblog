@@ -90,7 +90,7 @@ rows = build(
     [["1", "Avan", "0", "0", "0", "0", "0", "4", "1"]],
     confidence,
 )
-assert rows[0]["events_invited"] == "wedding", rows[0]
+assert rows[0]["events_invited"] == "wedding reception", rows[0]
 assert rows[0]["party_size"] == "4", rows[0]
 
 check("alternative event spellings map too")
@@ -112,28 +112,28 @@ assert fg.column_letter(27) == "AB", fg.column_letter(27)
 
 check("a grid of 1 and 0 becomes the key list")
 rows = build([["1", "Kishan", "1", "1", "1", "1"], ["8", "Ratan", "0", "0", "0", "1"]])
-assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding", rows[0]
-assert rows[1]["events_invited"] == "wedding", rows[1]
+assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding reception", rows[0]
+assert rows[1]["events_invited"] == "wedding reception", rows[1]
 
 check("keys come out in schedule order, not column order")
 shuffled = ["S.No", "Name", "Wedding", "Haldi", "Cocktail", "Pelli Koduku"]
 rows = build([["1", "X", "1", "1", "1", "1"]], shuffled)
-assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding", rows[0]
+assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding reception", rows[0]
 
 check("a blank cell means not invited")
 rows = build([["1", "X", "", "1", "", ""]])
-assert rows[0]["events_invited"] == "haldi cocktail", rows[0]
+assert rows[0]["events_invited"] == "haldi cocktail reception", rows[0]
 
 check("a cell holds a head count, so 4 means invited as four")
 # The sheet's SUM row reads 191 for 188 ticked wedding rows because one cell
 # holds a 4. Reading only "1" as invited dropped that row entirely.
 rows = build([["90", "Avan", "0", "0", "0", "4"]])
-assert rows[0]["events_invited"] == "wedding", rows[0]
+assert rows[0]["events_invited"] == "wedding reception", rows[0]
 assert rows[0]["party_size"] == "4", rows[0]
 
 check("party size is the largest count, not the sum across events")
 rows = build([["1", "Elsie", "0", "2", "0", "1"]])
-assert rows[0]["events_invited"] == "haldi cocktail wedding", rows[0]
+assert rows[0]["events_invited"] == "haldi cocktail wedding reception", rows[0]
 assert rows[0]["party_size"] == "2", rows[0]
 
 check("a single person carries no party size")
@@ -143,7 +143,7 @@ assert rows[0]["party_size"] == "", rows[0]
 check("words still work for sheets that tick instead of counting")
 for mark in ("y", "Yes", "TRUE", "x", "✓"):
     rows = build([["1", "X", mark, "", "", ""]])
-    assert rows[0]["events_invited"] == "pellikoduku", (mark, rows[0])
+    assert rows[0]["events_invited"] == "pellikoduku reception", (mark, rows[0])
 
 check("zero, blank and free text are all not invited")
 for mark in ("0", "", "   ", "maybe", "tbc", "-", "0.0"):
@@ -159,7 +159,7 @@ assert fg.head_count("0.3333333333") == 0, fg.head_count("0.3333333333")
 check("an explicit events column overrides the grid")
 with_list = GRID + ["events_invited"]
 rows = build([["1", "Kishan", "1", "1", "1", "1", "wedding"]], with_list)
-assert rows[0]["events_invited"] == "wedding", rows[0]
+assert rows[0]["events_invited"] == "wedding reception", rows[0]
 
 # --- rows that are not guests ---------------------------------------------
 
@@ -327,9 +327,9 @@ assert set(Path(tempfile.gettempdir()).glob("invite-sa-*")) == before
 
 check("Haldi follows Cocktail, since it is the same guests")
 rows = build([["1", "X", "0", "1", "0", "0"]])
-assert rows[0]["events_invited"] == "haldi cocktail", rows[0]
+assert rows[0]["events_invited"] == "haldi cocktail reception", rows[0]
 
 check("a legacy haldimehendi key in an explicit list becomes mehendi")
-assert fg.normalise_events("wedding haldimehendi cocktail") == "haldi cocktail mehendi wedding"
+assert fg.normalise_events("wedding haldimehendi cocktail") == "haldi cocktail mehendi wedding reception"
 
 print("\n%d checks passed" % passed)

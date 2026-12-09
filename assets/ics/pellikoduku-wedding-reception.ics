@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Pranay and Shruti//Invite//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Pranay & Shruti
+BEGIN:VEVENT
+UID:pellikoduku-2027@krishnapranay.com
+DTSTAMP:20261130T000000Z
+DTSTART:20270207T033000Z
+DTEND:20270207T063000Z
+SUMMARY:Pelli Koduku · Pranay & Shruti
+LOCATION:At home\, Kurnool
+DESCRIPTION:Directions: https://maps.app.goo.gl/FcveWENqStbpky316
+END:VEVENT
+BEGIN:VEVENT
+UID:wedding-2027@krishnapranay.com
+DTSTAMP:20261130T000000Z
+DTSTART:20270210T023000Z
+DTEND:20270210T073000Z
+SUMMARY:The Marriage · Pranay & Shruti
+LOCATION:Hyderabad Marriott Hotel & Convention Centre
+DESCRIPTION:Directions: https://maps.app.goo.gl/kV9esrzESUKP7hAE9
+END:VEVENT
+BEGIN:VEVENT
+UID:reception-2027@krishnapranay.com
+DTSTAMP:20261130T000000Z
+DTSTART:20270214T063000Z
+DTEND:20270214T103000Z
+SUMMARY:Reception · Pranay & Shruti
+LOCATION:The Mourya Inn\, Kurnool
+DESCRIPTION:Directions: https://www.google.com/maps/search/?api=1&amp\;query=The+Mourya+Inn+Kurnool
+END:VEVENT
+END:VCALENDAR
