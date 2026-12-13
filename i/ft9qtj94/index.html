@@ -20,6 +20,17 @@
     
     <script>
       document.documentElement.classList.add("has-js", "cover-on");
+      // Every visit starts at the cover. Browsers otherwise restore the last
+      // scroll position, or jump to a #section left in the URL by a nav tap.
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      window.addEventListener("pageshow", function (e) {
+        window.scrollTo(0, 0);
+        if (e.persisted) {
+          document.querySelector("[data-invite-cover]").classList.remove("is-leaving");
+          document.documentElement.classList.add("cover-on");
+        }
+      });
     </script>
   </head>
   <body class="invite-page" data-token="ft9qtj94" data-wedding-date="2027-02-10">
