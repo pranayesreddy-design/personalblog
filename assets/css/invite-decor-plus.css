@@ -13,7 +13,7 @@
 .plus-elephants {
   justify-self: center;
   width: min(260px, 68vw);
-  margin: 1.6rem auto 0;
+  margin: min(1.6rem, 2svh) auto 0;
 }
 
 .plus-elephants svg {
