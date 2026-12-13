@@ -144,6 +144,40 @@
           <div class="split-body">
             
             <ol class="schedule">
+              <li class="slot" data-event-key="haldi" data-start="2027-02-08T15:00" data-end="2027-02-08T18:00" data-reveal>
+                <p class="slot-day">Monday, 8 February</p>
+                <p class="slot-head">
+                  <strong class="slot-name">Haldi</strong>
+                  <span class="slot-time">| 3 PM</span>
+                </p>
+                <p class="slot-venue">The Portico Boutique Resort</p>
+                <a class="slot-directions" href="https://maps.app.goo.gl/5u5BKZo5eaPQ5855A" target="_blank" rel="noopener">Directions</a>
+                <details class="slot-about">
+                  <summary>What happens</summary>
+                  <p>
+                    Turmeric paste is smeared on the couple by everyone who loves
+                    them, for luck, for a glow, and to ward off the evil eye
+                    before the wedding. You will get yellow too. That's the point.
+                  </p>
+                </details>
+              </li>
+              <li class="slot" data-event-key="cocktail" data-start="2027-02-08T19:00" data-end="2027-02-08T23:30" data-reveal>
+                <p class="slot-day">Monday, 8 February</p>
+                <p class="slot-head">
+                  <strong class="slot-name">Cocktail party</strong>
+                  <span class="slot-time">| 7 PM</span>
+                </p>
+                <p class="slot-venue">The Portico Boutique Resort</p>
+                <a class="slot-directions" href="https://maps.app.goo.gl/5u5BKZo5eaPQ5855A" target="_blank" rel="noopener">Directions</a>
+                <details class="slot-about">
+                  <summary>What happens</summary>
+                  <p>
+                    No rituals, just drinks, music, and dancing, so both families
+                    get to know each other properly before the big days. Same
+                    place as the Haldi, so stay on after it.
+                  </p>
+                </details>
+              </li>
               <li class="slot" data-event-key="wedding" data-start="2027-02-10T08:00" data-end="2027-02-10T13:00" data-reveal>
                 <p class="slot-day">Wednesday, 10 February</p>
                 <p class="slot-head">
@@ -231,6 +265,14 @@
                 
                 <span class="rsvp-label">Tick everything you'll make it to</span>
                 <label class="rsvp-check">
+                  <input type="checkbox" name="events" value="haldi" />
+                  <span>Haldi<small class="rsvp-when">Monday, 8 February &middot; 3 PM</small></span>
+                </label>
+                <label class="rsvp-check">
+                  <input type="checkbox" name="events" value="cocktail" />
+                  <span>Cocktail party<small class="rsvp-when">Monday, 8 February &middot; 7 PM</small></span>
+                </label>
+                <label class="rsvp-check">
                   <input type="checkbox" name="events" value="wedding" />
                   <span>The Wedding<small class="rsvp-when">Wednesday, 10 February &middot; 8 AM onwards</small></span>
                 </label>
@@ -277,6 +319,20 @@
                   </details>
                 </div>
 
+                <div class="rsvp-extra" data-for-event="cocktail">
+                  <h3 class="after-title">Request a song</h3>
+                  <p class="after-text">
+                    What gets you on the dance floor at the cocktail party? Every
+                    request goes to the DJ, but we can't promise all of them will
+                    get played.
+                  </p>
+                  <form class="after-song" data-song-form novalidate>
+                    <label class="rsvp-label" for="song-request">Song and artist</label>
+                    <input class="rsvp-input" id="song-request" name="song" maxlength="200" autocomplete="off" placeholder="e.g. Butta Bomma, Armaan Malik" />
+                    <button class="after-button" type="submit">Send request</button>
+                    <p class="rsvp-status" data-song-status role="status"></p>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
@@ -291,6 +347,8 @@
             <div class="after-block">
               <h3 class="after-title">What to wear</h3>
               <ul class="after-list" data-after-dress>
+                <li data-for-event="haldi"><strong>Haldi</strong><span>Yellow, in something you don't mind getting turmeric on.</span></li>
+                <li data-for-event="cocktail"><strong>Cocktail party</strong><span>Cocktail or Indo-western. Wear shoes you can dance in.</span></li>
                 <li data-for-event="wedding"><strong>The Wedding</strong><span>Traditional. Silk sarees, kurtas, sherwanis. It's a morning, so light colours are lovely.</span></li>
                 <li data-for-event="reception"><strong>Reception</strong><span>Festive. Sarees, kurtas, or anything you'd wear to a family celebration.</span></li>
               </ul>
