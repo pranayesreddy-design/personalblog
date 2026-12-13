@@ -1118,6 +1118,12 @@ a {
   margin: 0 auto 1.2rem;
 }
 
+/* One line on any phone: the size tracks the width instead of wrapping. */
+.foot-note {
+  font-size: min(1rem, 3.5vw);
+  white-space: nowrap;
+}
+
 .foot-token {
   font-family: var(--sans);
   font-size: 0.68rem;
