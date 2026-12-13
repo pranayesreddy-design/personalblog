@@ -368,10 +368,11 @@ def render(template, row, template_fields, template_events):
 
     page = template
     page = set_field(page, "name", html.escape(name))
+    page = set_field(page, "coverName", html.escape(name))
     page = set_field(page, "token", html.escape(token))
     page = set_attribute(page, "data-token", "data-token", html.escape(token))
     page = set_attribute(page, "data-rsvp-token", "value", html.escape(token))
-    handled = {"name", "token"}
+    handled = {"name", "coverName", "token"}
 
     photo = photo_for(row)
     caption = (row.get("caption") or "").strip()

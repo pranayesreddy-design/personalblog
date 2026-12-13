@@ -1,6 +1,5 @@
-// Third decorative layer, on top of invite-decor-plus.js: a mehendi paisley
-// that draws itself beside the Mehendi card, and a row of diyas in the
-// footer that light one by one as the guest reaches the end.
+// Third decorative layer, on top of invite-decor-plus.js: a row of diyas in
+// the footer that light one by one as the guest reaches the end.
 //
 // Same rules as the other layers: built here, aria-hidden, no pointer events,
 // and nothing in it can change what the RSVP does.
@@ -38,35 +37,6 @@
     watch.observe(node);
   }
 
-  // Mehendi -------------------------------------------------------------------
-
-  // A paisley with a flower in its belly and a vine trailing from its tip,
-  // drawn line by line the way a cone traces it, then dotted.
-  function mehendi(slot) {
-    const wrap = box("extra-mehendi");
-    const svg = el("svg", { viewBox: "0 0 90 120" }, wrap);
-    const lines = [
-      "M44 112 C14 108 4 76 18 52 C30 32 54 28 62 6 C72 30 80 56 72 80 C66 100 58 112 44 112 Z",
-      "M44 100 C24 97 17 76 27 60 C36 46 54 42 60 28 C66 46 69 62 64 78 C60 90 54 100 44 100 Z",
-      "M44 80 C38 74 38 66 44 62 C50 66 50 74 44 80 Z",
-      "M44 71 C36 76 30 72 30 66 C36 64 41 66 44 71 Z",
-      "M44 71 C52 76 58 72 58 66 C52 64 47 66 44 71 Z",
-      "M62 6 C70 2 80 6 82 16 C84 26 76 30 72 24 C68 18 74 14 78 18",
-    ];
-    lines.forEach((d, i) => {
-      const path = el("path", { d, pathLength: "1", class: "extra-mehendi-line" }, svg);
-      path.style.setProperty("--i", i);
-    });
-    [[44, 70, 2.6], [32, 88, 1.6], [56, 88, 1.6], [44, 92, 1.6], [26, 66, 1.4], [62, 60, 1.4], [44, 50, 1.4]]
-      .forEach(([cx, cy, r], i) => {
-        const dot = el("circle", { cx, cy, r, class: "extra-mehendi-dot" }, svg);
-        dot.style.setProperty("--i", i);
-      });
-    slot.classList.add("extra-has-mehendi");
-    slot.appendChild(wrap);
-    onceVisible(wrap, 0.6, () => wrap.classList.add("is-drawn"));
-  }
-
   // Diyas ---------------------------------------------------------------------
 
   function diya(parent, index) {
@@ -96,10 +66,6 @@
     onceVisible(groups[0], 0.9, () => groups.forEach((group) => group.classList.add("is-lit")));
   }
 
-  const mehendiSlot = document.querySelector('.slot[data-event-key="mehendi"]');
-  if (mehendiSlot) {
-    mehendi(mehendiSlot);
-  }
   const foot = document.querySelector(".foot");
   if (foot) {
     diyas(foot);

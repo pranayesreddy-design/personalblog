@@ -8,7 +8,9 @@
     
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f8dfdb" />
+    <meta name="theme-color" content="#5e0b17" />
+    
+    <meta name="color-scheme" content="only light" />
     <link rel="icon" type="image/png" href="../../assets/images/favicon-astronaut.png?v=3" />
     <link rel="stylesheet" href="../../assets/css/invite.css" />
     <link rel="stylesheet" href="../../assets/css/invite-decor.css" />
@@ -17,10 +19,30 @@
     <link rel="stylesheet" href="../../assets/css/theme-kanjeevaram.css" />
     
     <script>
-      document.documentElement.classList.add("has-js");
+      document.documentElement.classList.add("has-js", "cover-on");
     </script>
   </head>
   <body class="invite-page" data-token="yzkhq4gw" data-wedding-date="2027-02-10">
+    
+    <div class="invite-cover" data-invite-cover>
+      <p class="cover-to caps">Knock knock, <span data-invite-field="coverName">Avan</span>.</p>
+      <p class="hero-telugu" lang="te">శుభ వివాహం</p>
+      <p class="cover-names">Pranay <span class="amp">&amp;</span> Shruti</p>
+      <p class="cover-date caps">10-02-2027</p>
+      <button class="cover-open" type="button" data-cover-open>Tap to open</button>
+    </div>
+    <script>
+      document.querySelector("[data-cover-open]").addEventListener("click", function () {
+        var root = document.documentElement;
+        var cover = document.querySelector("[data-invite-cover]");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          root.classList.remove("cover-on");
+          return;
+        }
+        cover.classList.add("is-leaving");
+        setTimeout(function () { root.classList.remove("cover-on"); }, 700);
+      });
+    </script>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <p class="topbar-name" data-invite-field="couple">Pranay &amp; Shruti</p>
@@ -241,6 +263,21 @@
               <ul class="rsvp-done-list" data-rsvp-done-list></ul>
               <p class="rsvp-done-note" data-rsvp-done-note hidden></p>
               <button class="rsvp-change" type="button" data-rsvp-change>Change my answer</button>
+              
+              <div data-rsvp-extras hidden>
+                <div class="rsvp-extra">
+                  <h3 class="after-title">Save the dates</h3>
+                  <a class="after-button after-ics" data-after-ics href="#">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <span data-after-ics-label>Add to my calendar</span>
+                  </a>
+                  <details class="slot-about after-google">
+                    <summary>Google Calendar instead</summary>
+                    <ul class="after-calendar" data-after-calendar></ul>
+                  </details>
+                </div>
+
+              </div>
             </div>
           </div>
         </div>
@@ -252,25 +289,12 @@
           <h2 class="split-title"><span>Good</span><span>to know</span></h2>
           <div class="split-body">
             <div class="after-block">
-              <h3 class="after-title">Save the dates</h3>
-              <a class="after-button after-ics" data-after-ics href="#">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <span data-after-ics-label>Add to my calendar</span>
-              </a>
-              <details class="slot-about after-google">
-                <summary>Google Calendar instead</summary>
-                <ul class="after-calendar" data-after-calendar></ul>
-              </details>
-            </div>
-
-            <div class="after-block">
               <h3 class="after-title">What to wear</h3>
               <ul class="after-list" data-after-dress>
                 <li data-for-event="wedding"><strong>The Wedding</strong><span>Traditional. Silk sarees, kurtas, sherwanis. It's a morning, so light colours are lovely.</span></li>
                 <li data-for-event="reception"><strong>Reception</strong><span>Festive. Sarees, kurtas, or anything you'd wear to a family celebration.</span></li>
               </ul>
             </div>
-
 
             <div class="after-block">
               <h3 class="after-title">While you're in Hyderabad</h3>
@@ -286,17 +310,22 @@
 
     <footer class="foot">
       <div class="wrap">
+        <img
+          class="foot-art"
+          src="../../assets/images/invite/wedding-feet.webp"
+          alt=""
+          width="1000"
+          height="562"
+          loading="lazy"
+          decoding="async"
+        />
         <p class="caps">Pranay &amp; Shruti &middot; 10-02-2027</p>
         <p>This invite has your name on it. Please don't forward it.</p>
         <p class="foot-token" data-invite-field="token">yzkhq4gw</p>
       </div>
     </footer>
 
-    
-    <button class="music-toggle" type="button" data-music-toggle aria-pressed="false" aria-label="Play the music" hidden>
-      <span></span><span></span><span></span>
-    </button>
-    <audio data-music src="../../assets/audio/invite-music.m4a" preload="none" loop></audio>
+    <audio data-music src="../../assets/audio/invite-music.m4a" preload="auto" loop></audio>
     <script src="../../assets/js/invite.js"></script>
     <script src="../../assets/js/invite-music.js"></script>
     <script src="../../assets/js/invite-decor.js"></script>

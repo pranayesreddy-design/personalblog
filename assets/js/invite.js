@@ -164,6 +164,7 @@
   const submitLabel = submitNode ? submitNode.textContent : "";
   const doneNode = document.querySelector("[data-rsvp-done]");
   const afterNode = document.querySelector("[data-rsvp-after]");
+  const extrasNode = document.querySelector("[data-rsvp-extras]");
   // From before Haldi and Mehendi were separate events; old answers in the
   // sheet and on phones still carry it.
   const LEGACY_EVENTS = { haldimehendi: "mehendi" };
@@ -306,11 +307,13 @@
   }
 
   function showAfter(answer) {
-    if (!afterNode) {
-      return;
-    }
-    afterNode.hidden = answer.attending !== "yes";
-    if (afterNode.hidden) {
+    const yes = answer.attending === "yes";
+    [afterNode, extrasNode].forEach((node) => {
+      if (node) {
+        node.hidden = !yes;
+      }
+    });
+    if (!yes) {
       return;
     }
     // Schedule order, not answer order, so the file name always matches one
@@ -321,7 +324,7 @@
       .map(scheduleEvent)
       .filter(Boolean);
 
-    const list = afterNode.querySelector("[data-after-calendar]");
+    const list = document.querySelector("[data-after-calendar]");
     if (list) {
       list.textContent = "";
       going.forEach((event) => {
@@ -335,7 +338,7 @@
         list.appendChild(item);
       });
     }
-    const ics = afterNode.querySelector("[data-after-ics]");
+    const ics = document.querySelector("[data-after-ics]");
     if (ics) {
       ics.hidden = !going.length;
       ics.href = new URL(`${going.map((event) => event.key).join("-")}.ics`, ICS_BASE).href;
@@ -346,7 +349,7 @@
     }
 
     const keys = answer.events;
-    afterNode.querySelectorAll("[data-for-event]").forEach((item) => {
+    document.querySelectorAll("[data-for-event]").forEach((item) => {
       item.hidden = keys.indexOf(item.dataset.forEvent) === -1;
     });
   }

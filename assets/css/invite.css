@@ -33,6 +33,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Also paints the overscroll bounce and the strip behind phone toolbars. */
+  background: var(--paper);
 }
 
 body {
@@ -958,6 +960,12 @@ a {
   cursor: pointer;
 }
 
+.rsvp-extra {
+  margin-top: 1.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+
 .rsvp-status {
   margin: 1rem 0 0;
   min-height: 1.4rem;
@@ -989,6 +997,121 @@ a {
 
 .foot p {
   margin: 0 0 0.4rem;
+}
+
+/* The painting's background is transparent, so the page colour shows through
+   and it needs no frame. */
+/* Opening cover --------------------------------------------------------- */
+
+.invite-cover {
+  display: none;
+}
+
+.cover-on body {
+  overflow: hidden;
+}
+
+.cover-on .invite-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--paper);
+  color: var(--red);
+  transition: opacity 0.7s ease;
+}
+
+.invite-cover::before {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  border: 1px solid var(--accent, var(--red));
+  outline: 1px solid var(--accent, var(--red));
+  outline-offset: -7px;
+  pointer-events: none;
+}
+
+.invite-cover.is-leaving {
+  opacity: 0;
+}
+
+.invite-cover .hero-telugu {
+  margin: 0;
+}
+
+.cover-names {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 12vw, 5rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.cover-names .amp {
+  display: block;
+  font-style: italic;
+  color: var(--accent, var(--red));
+}
+
+.cover-date {
+  margin: 0;
+  letter-spacing: 0.28em;
+}
+
+.cover-to {
+  margin: 0 0 0.6rem;
+  letter-spacing: 0.24em;
+  color: var(--body, var(--red));
+}
+
+.cover-open {
+  margin-top: 1.4rem;
+  padding: 0.95rem 2.2rem;
+  border: 1px solid var(--red);
+  background: transparent;
+  color: var(--red);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: cover-pulse 2.4s ease-in-out infinite;
+}
+
+.cover-open:active {
+  background: var(--red);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .cover-open:hover {
+    background: var(--red);
+    color: var(--paper);
+  }
+}
+
+@keyframes cover-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 207, 134, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(242, 207, 134, 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-open {
+    animation: none;
+  }
+}
+
+.foot-art {
+  display: block;
+  width: min(34rem, 100%);
+  height: auto;
+  margin: 0 auto 1.2rem;
 }
 
 .foot-token {
@@ -1137,85 +1260,18 @@ a {
     position: static;
   }
 
-  /* RSVP: a two-by-two grid, so both sides line up whatever the answer. The
-     wrappers dissolve and their children are placed directly: heading beside
-     the sign-off, sharing a bottom edge, then photo beside the form or the
-     summary, sharing a top edge. The summary stretches to the photo's bottom
-     edge, so a no and a yes to all four events leave the same outline; before
-     this the box ended wherever its content did. */
-  #rsvp .split-inner {
-    grid-template-rows: auto auto;
-    row-gap: 0;
-  }
-
-  #rsvp .split-aside,
-  #rsvp .split-body {
-    display: contents;
-  }
-
-  #rsvp .split-title {
-    grid-column: 1;
-    grid-row: 1;
-    position: static;
-  }
-
-  #rsvp .rsvp-signoff {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin: 0;
-  }
-
-  /* Same top margin on both, so photo and form start on the same line. */
-  #rsvp .guest-photo,
-  #rsvp .rsvp-form,
-  #rsvp .rsvp-done {
-    grid-row: 2;
+  /* RSVP: heading and photo on the left, pinned like the other sections'
+     headings while the sign-off and the form scroll past on the right. */
+  #rsvp .guest-photo {
     margin-top: 2.2rem;
   }
 
-  #rsvp .guest-photo {
-    grid-column: 1;
-    align-self: start;
-    position: relative;
+  #rsvp .rsvp-signoff {
+    margin-top: 0;
   }
 
-  /* Out of the flow, so the row ends at the photo's bottom edge rather than
-     the caption's, and that edge is what the summary lines up with. The
-     section's bottom padding has room for two lines. */
-  #rsvp .guest-photo figcaption {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-  }
-
-  #rsvp .rsvp-form {
-    grid-column: 2;
-  }
-
-  #rsvp .rsvp-done {
-    grid-column: 2;
-    align-self: stretch;
-  }
-
-  /* :not([hidden]), because a display rule on the class alone would override
-     the hidden attribute and show an empty box beside the form. */
-  #rsvp .rsvp-done:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Pinned to the bottom of a stretched box, so the spare height reads as
-     space around the answer rather than a gap under the link. */
-  #rsvp .rsvp-change {
-    margin-top: auto;
-    align-self: flex-start;
-  }
-
-  /* Name and date share a line, and the title fits on one, so a yes to all
-     four plus a short note still ends level with the photo. A very long note
-     will still run past it; that's better than cutting the guest's words. */
+  /* Name and date share a line, and the title fits on one, so the summary
+     stays compact. */
   #rsvp .rsvp-done-title {
     font-size: 1.6rem;
   }
@@ -1244,73 +1300,5 @@ a {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-}
-
-/* Music ------------------------------------------------------------------ */
-
-.music-toggle {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 3px;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0 0 0.85rem;
-  border: 1px solid var(--red);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--red);
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-.music-toggle[hidden] {
-  display: none;
-}
-
-.music-toggle span {
-  width: 3px;
-  height: 4px;
-  background: currentColor;
-  border-radius: 1px;
-}
-
-.music-toggle span:nth-child(2) {
-  height: 9px;
-}
-
-.music-toggle span:nth-child(3) {
-  height: 6px;
-}
-
-.music-toggle.is-playing span {
-  animation: music-bar 0.9s ease-in-out infinite alternate;
-}
-
-.music-toggle.is-playing span:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.music-toggle.is-playing span:nth-child(3) {
-  animation-delay: -0.6s;
-}
-
-@keyframes music-bar {
-  from {
-    height: 3px;
-  }
-  to {
-    height: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .music-toggle.is-playing span {
-    animation: none;
   }
 }

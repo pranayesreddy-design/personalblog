@@ -1,6 +1,6 @@
 // Decorative motion for the traditional invite themes: a swaying thoranam and
-// falling petals over the hero, a boat crossing a river between the story and
-// the schedule, and a lotus that opens in the footer.
+// falling petals over the hero, and a boat crossing a river between the story
+// and the schedule.
 //
 // All of it is built here rather than in the template, so a page without this
 // script is exactly the plain invite, and nothing here can break the RSVP.
@@ -138,40 +138,6 @@
     after.insertAdjacentElement("afterend", strip);
   }
 
-  function lotus(foot) {
-    const wrap = box("decor-lotus");
-    if (painted) {
-      wrap.classList.add("decor-lotus--painted");
-      wrap.appendChild(art("lotus"));
-    }
-    const svg = painted ? null : el("svg", { viewBox: "-60 -70 120 80" }, wrap);
-    const petalPath = "M0 0 C-12 -16 -10 -40 0 -56 C10 -40 12 -16 0 0 Z";
-    (painted ? [] : [-64, -32, 32, 64, -16, 16, 0]).forEach((angle, i) => {
-      el("path", {
-        d: petalPath,
-        class: i < 4 ? "decor-lotus-outer" : "decor-lotus-inner",
-        style: `--a:${angle}deg; --i:${i}`
-      }, svg);
-    });
-    if (svg) {
-      el("path", { class: "decor-lotus-pad", d: "M-46 4 C-30 12 30 12 46 4 C30 0 -30 0 -46 4 Z" }, svg);
-    }
-    foot.insertBefore(wrap, foot.firstChild);
-
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      wrap.classList.add("is-open");
-      return;
-    }
-    const watch = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          wrap.classList.add("is-open");
-          watch.disconnect();
-        }
-      });
-    }, { threshold: 0.6 });
-    watch.observe(wrap);
-  }
 
   // The garland is opt-in per theme (--decor-toran: on). Themes that already
   // run a border along the top read as cluttered with a garland under it.
@@ -185,10 +151,6 @@
   const story = document.getElementById("story");
   if (story) {
     river(story);
-  }
-  const foot = document.querySelector(".foot .wrap");
-  if (foot) {
-    lotus(foot);
   }
   document.documentElement.classList.add("decor-on");
 })();

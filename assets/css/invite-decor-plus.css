@@ -228,7 +228,7 @@
 /* Painted artwork (<html data-art="painted">) ------------------------------ */
 
 .plus-elephants--painted {
-  width: min(150px, 40vw);
+  width: min(150px, 40vw, 20vh);
 }
 
 .plus-ele-img {

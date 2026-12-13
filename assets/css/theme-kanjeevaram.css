@@ -15,6 +15,9 @@ body::before { content: ""; display: block; height: var(--band-h); background: v
 body { font-family: "EB Garamond", Georgia, serif; }
 .prose p, .intro-lede, .slot-head, .slot-venue, .rsvp-textarea, .rsvp-input, .rsvp-status { font-family: "EB Garamond", Georgia, serif; }
 .hero-names { font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(3.2rem, 18vw, 9rem); }
+/* Also capped by height, so a wide but short laptop window still fits the
+   names, the peacock and the countdown on the first screen. */
+.hero-names { font-size: min(clamp(3.2rem, 18vw, 9rem), 12.5vh); font-size: min(clamp(3.2rem, 18vw, 9rem), 12.5svh); }
 .hero-names .amp { font-style: italic; text-transform: none; color: var(--accent); }
 .intro-greeting { font-style: italic; font-weight: 500; }
 /* EB Garamond sets small for its size. At the default, the story copy came
