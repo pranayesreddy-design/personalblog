@@ -53,7 +53,11 @@ DEFAULT_PHOTO = "us-together.jpg"
 DEFAULT_PHOTO_ALT = "Pranay and Shruti"
 # Worded so it reads as an invitation rather than an apology. The guest should not
 # be told they are on the list of people we have no photo with.
-DEFAULT_CAPTION = "Us, somewhere cold. Hoping to see you somewhere warmer in February."
+DEFAULT_CAPTION = "This photo is just the two of us. February's photo needs you in it."
+# Under a guest's own photo, which is with Pranay; a caption column overrides it.
+OWN_PHOTO_CAPTION = (
+    "Exhibit A of a long friendship. Shruti would like to be in the sequel."
+)
 
 # Copied into the output so dist/ can be deployed on its own. The paths the
 # template uses are relative to i/<token>/, so the layout must be preserved.
@@ -163,6 +167,18 @@ def drop_event(page, key):
     if count != 1:
         raise GenerateError("event %r: expected 1 entry, removed %d" % (key, count))
     return page
+
+
+def drop_for_event(page, key):
+    """Remove the after-RSVP extras (dress code line, song box) for an event the
+    guest is not invited to. Any number may exist, including none. The matched
+    element must not contain another element of its own tag."""
+    pattern = re.compile(
+        r'[ \t]*<(?P<tag>li|div)\b[^>]*data-for-event="%s"[^>]*>.*?</(?P=tag)>[ \t]*\n'
+        % re.escape(key),
+        re.S,
+    )
+    return pattern.sub("", page)
 
 
 LABEL_RE = re.compile(r"[ \t]*<label\b.*?</label>[ \t]*\n", re.S)
@@ -367,7 +383,8 @@ def render(template, row, template_fields, template_events):
         alt = DEFAULT_PHOTO_ALT
         caption = caption or DEFAULT_CAPTION
     else:
-        alt = "%s with Pranay and Shruti" % name
+        alt = "%s with Pranay" % name
+        caption = caption or OWN_PHOTO_CAPTION
 
     if photo:
         on_disk = local_photo(photo)
@@ -388,6 +405,7 @@ def render(template, row, template_fields, template_events):
     for key in sorted(template_events - set(invited)):
         page = drop_event(page, key)
         page = drop_event_checkbox(page, key)
+        page = drop_for_event(page, key)
 
     # The attributes survive substitution, so completeness cannot be checked by
     # looking for them. Compare what the template asks for against what was

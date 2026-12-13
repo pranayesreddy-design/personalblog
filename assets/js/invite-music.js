@@ -1,7 +1,8 @@
 (() => {
   // Phones refuse to start sound until the guest touches the page, so the
-  // music begins on their first tap anywhere, or on the button. A guest who
-  // turns it off stays off on later visits.
+  // music begins on their first tap anywhere. Phones get no button at all; on a
+  // computer the button stays, and a guest who turns it off stays off on later
+  // visits.
   const STORE = "invite:music";
   const button = document.querySelector("[data-music-toggle]");
   const audio = document.querySelector("[data-music]");
@@ -9,15 +10,17 @@
     return;
   }
 
+  const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
   let wantsOff = false;
   try {
-    wantsOff = localStorage.getItem(STORE) === "off";
+    wantsOff = !touchOnly && localStorage.getItem(STORE) === "off";
   } catch (error) {
     wantsOff = false;
   }
 
   audio.volume = 0.6;
-  button.hidden = false;
+  button.hidden = touchOnly;
 
   function show(playing) {
     button.setAttribute("aria-pressed", String(playing));
@@ -55,19 +58,37 @@
   });
 
   if (!wantsOff) {
+    // pointerdown alone is not enough on iPhones, which only unlock sound on
+    // touchend or click.
+    const GESTURES = ["pointerdown", "touchend", "click", "keydown"];
     const first = (event) => {
-      if (event.target.closest("[data-music-toggle]")) {
+      if (event.target.closest && event.target.closest("[data-music-toggle]")) {
         return;
       }
-      document.removeEventListener("pointerdown", first, true);
-      document.removeEventListener("keydown", first, true);
       if (audio.paused) {
         play();
       }
+      audio.addEventListener(
+        "play",
+        () => GESTURES.forEach((type) => document.removeEventListener(type, first, true)),
+        { once: true }
+      );
     };
-    document.addEventListener("pointerdown", first, true);
-    document.addEventListener("keydown", first, true);
+    GESTURES.forEach((type) => document.addEventListener(type, first, true));
+    // Works only where the browser already trusts the site with sound.
+    play();
   }
+
+  // Without a button on phones, leaving the tab is the only way to stop it.
+  let resume = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      resume = !audio.paused;
+      audio.pause();
+    } else if (resume) {
+      play();
+    }
+  });
 
   show(false);
 })();

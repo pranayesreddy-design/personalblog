@@ -540,7 +540,9 @@ a {
 
 .after-block {
   max-width: 34rem;
-  margin: 0 0 3.6rem;
+  margin: 0 0 1.5rem;
+  padding: 1.6rem 1.4rem;
+  border: 1px solid var(--line);
 }
 
 .after-block:last-child {

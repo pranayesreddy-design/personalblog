@@ -227,4 +227,14 @@ for key in schedule:
     assert schedule[key] == checklist[key], "%s: schedule says %r, RSVP says %r" % (
         key, schedule[key], checklist[key])
 
+check("the song box and dress code lines go for events the guest is not invited to")
+raw = g.TEMPLATE.read_text(encoding="utf-8")
+assert "data-song-form" in raw
+dropped = g.drop_for_event(raw, "cocktail")
+assert "data-song-form" not in dropped
+assert 'data-for-event="cocktail"' not in dropped
+assert 'data-for-event="wedding"' in dropped
+assert dropped.count("<div") == raw.count("<div") - 1
+assert g.drop_for_event(raw, "nosuchevent") == raw
+
 print("\n%d checks passed" % passed)
