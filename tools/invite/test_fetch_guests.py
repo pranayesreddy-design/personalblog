@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_guests as fg
 
-GRID = ["S.No", "Name", "Pelli Koduku", "Cocktail", "Haldi", "Wedding"]
+GRID = ["S.No", "Name", "Pelli Koduku", "Cocktail", "Mehendi", "Wedding"]
 
 passed = 0
 work = Path(tempfile.mkdtemp(prefix="invite-tests-"))
@@ -81,7 +81,7 @@ cols = fg.map_event_columns(confidence)
 assert cols == {
     "pellikoduku": 2,
     "cocktail": 3,
-    "mehendi": 5,
+    "haldi": 5,
     "wedding": 7,  # "Wedding Confidence", the misnamed invite column
 }, cols
 
@@ -112,17 +112,17 @@ assert fg.column_letter(27) == "AB", fg.column_letter(27)
 
 check("a grid of 1 and 0 becomes the key list")
 rows = build([["1", "Kishan", "1", "1", "1", "1"], ["8", "Ratan", "0", "0", "0", "1"]])
-assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding reception", rows[0]
+assert rows[0]["events_invited"] == "pellikoduku cocktail mehendi wedding reception", rows[0]
 assert rows[1]["events_invited"] == "wedding reception", rows[1]
 
 check("keys come out in schedule order, not column order")
-shuffled = ["S.No", "Name", "Wedding", "Haldi", "Cocktail", "Pelli Koduku"]
+shuffled = ["S.No", "Name", "Wedding", "Mehendi", "Cocktail", "Pelli Koduku"]
 rows = build([["1", "X", "1", "1", "1", "1"]], shuffled)
-assert rows[0]["events_invited"] == "pellikoduku haldi cocktail mehendi wedding reception", rows[0]
+assert rows[0]["events_invited"] == "pellikoduku cocktail mehendi wedding reception", rows[0]
 
 check("a blank cell means not invited")
 rows = build([["1", "X", "", "1", "", ""]])
-assert rows[0]["events_invited"] == "haldi cocktail reception", rows[0]
+assert rows[0]["events_invited"] == "cocktail reception", rows[0]
 
 check("a cell holds a head count, so 4 means invited as four")
 # The sheet's SUM row reads 191 for 188 ticked wedding rows because one cell
@@ -133,7 +133,7 @@ assert rows[0]["party_size"] == "4", rows[0]
 
 check("party size is the largest count, not the sum across events")
 rows = build([["1", "Elsie", "0", "2", "0", "1"]])
-assert rows[0]["events_invited"] == "haldi cocktail wedding reception", rows[0]
+assert rows[0]["events_invited"] == "cocktail wedding reception", rows[0]
 assert rows[0]["party_size"] == "2", rows[0]
 
 check("a single person carries no party size")
@@ -217,7 +217,7 @@ rows = build(
 assert rows[0]["token"] == "bbbbbbbbbb", rows[0]
 assert rows[1]["token"] == "aaaaaaaaaa", rows[1]
 
-NO_SNO = ["X", "Name", "Pelli Koduku", "Cocktail", "Haldi", "Wedding"]
+NO_SNO = ["X", "Name", "Pelli Koduku", "Cocktail", "Mehendi", "Wedding"]
 
 check("an ambiguous name with no serial never guesses a token")
 rows = build([["", "Ajay", "0", "0", "0", "1"]], NO_SNO, carried=carried)
@@ -228,7 +228,7 @@ rows = build([["", "Kishan", "0", "0", "0", "1"]], NO_SNO, carried=carried)
 assert rows[0]["token"] == "cccccccccc", rows[0]
 
 check("a token in the sheet beats the local copy")
-with_token = ["S.No", "Name", "Pelli Koduku", "Cocktail", "Haldi", "Wedding", "Token"]
+with_token = ["S.No", "Name", "Pelli Koduku", "Cocktail", "Mehendi", "Wedding", "Token"]
 rows = build(
     [["20", "Ajay", "0", "0", "0", "1", "zzzzzzzzzz"]],
     with_token,
@@ -325,11 +325,18 @@ before = set(Path(tempfile.gettempdir()).glob("invite-sa-*"))
 fg.sign_rs256(b"x", key.read_text(encoding="utf-8"))
 assert set(Path(tempfile.gettempdir()).glob("invite-sa-*")) == before
 
-check("Haldi follows Cocktail, since it is the same guests")
-rows = build([["1", "X", "0", "1", "0", "0"]])
+check("Haldi and Mehendi each read their own column")
+both = ["S.No", "Name", "Cocktail", "Haldi", "Mehendi"]
+assert fg.map_event_columns(both) == {"cocktail": 2, "haldi": 3, "mehendi": 4}, fg.map_event_columns(both)
+rows = build([["1", "X", "1", "1", "0"], ["2", "Y", "1", "0", "1"]], both)
 assert rows[0]["events_invited"] == "haldi cocktail reception", rows[0]
+assert rows[1]["events_invited"] == "cocktail mehendi reception", rows[1]
+
+check("a test row's serial does not collide with a real guest's")
+rows = build([["191", "Nitin", "1", "0", "0"], ["191", "Test Guest", "1", "1", "1"]], both)
+assert len(rows) == 2, rows
 
 check("a legacy haldimehendi key in an explicit list becomes mehendi")
-assert fg.normalise_events("wedding haldimehendi cocktail") == "haldi cocktail mehendi wedding reception"
+assert fg.normalise_events("wedding haldimehendi cocktail") == "cocktail mehendi wedding reception"
 
 print("\n%d checks passed" % passed)

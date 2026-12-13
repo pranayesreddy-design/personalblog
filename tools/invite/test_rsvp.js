@@ -164,15 +164,15 @@ var gridHeader = [
   "Confidence Haldi", "Wedding", "Confidence Wedding", "Token",
   "RSVP Status", "Responded At",
   "RSVP Pelli Koduku", "RSVP Cocktail", "RSVP Haldi", "RSVP Wedding", "RSVP Note",
-  "RSVP Changes", "RSVP Mehendi"
+  "RSVP Changes", "RSVP Mehendi", "Mehendi"
 ];
 var G = {};
 gridHeader.forEach(function (h, i) { G[h] = i; });
 // Invited as two to the cocktail, one to the wedding, not to Pelli Koduku, and
-// with the Haldi marked by a tick rather than a number.
+// with the Haldi marked by a tick rather than a number, and one to the Mehendi.
 var grid = makeSheet("Grid", [
   gridHeader,
-  ["1", "Household", "0", 2, 1, "\u2713", "", "1", "", "grid1234", "", "", "", "", "", "", "", "", ""]
+  ["1", "Household", "0", 2, 1, "\u2713", "", "1", "", "grid1234", "", "", "", "", "", "", "", "", "", "1"]
 ]);
 sheets.unshift(grid);
 function cell(name) { return grid.rows[1][G[name]]; }
@@ -208,8 +208,8 @@ post({ token: "grid1234", attending: "yes", events: ["cocktail", "wedding"] });
 expect("the same events in a different order are not a change", cell("RSVP Changes"), 3);
 
 post({ token: "grid1234", attending: "yes", events: ["haldi", "cocktail", "mehendi"] });
-expect("Haldi counts the Cocktail head count, Mehendi the old Haldi column",
-  [cell("RSVP Haldi"), cell("RSVP Cocktail"), cell("RSVP Mehendi"), cell("RSVP Wedding")], [2, 2, 1, 0]);
+expect("Haldi and Mehendi each count their own column",
+  [cell("RSVP Haldi"), cell("RSVP Cocktail"), cell("RSVP Mehendi"), cell("RSVP Wedding")], [1, 2, 1, 0]);
 post({ token: "grid1234", attending: "yes", events: ["cocktail", "wedding"] });
 
 grid.rows[1][G["RSVP Changes"]] = "";

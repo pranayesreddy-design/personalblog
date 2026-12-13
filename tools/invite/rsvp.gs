@@ -504,9 +504,8 @@ var EVENT_RSVP = [
     rsvp: ["rsvppellikoduku", "rsvppellikuduku"]
   },
   {
-    // Same guests as the cocktail party, so it reads the Cocktail column.
     key: "haldi",
-    invite: ["cocktail", "cocktailparty"],
+    invite: ["haldi"],
     rsvp: ["rsvphaldi"]
   },
   {
@@ -515,9 +514,8 @@ var EVENT_RSVP = [
     rsvp: ["rsvpcocktail", "rsvpcocktailparty"]
   },
   {
-    // The sheet's "Haldi" column predates the split and is the Mehendi list.
     key: "mehendi",
-    invite: ["mehendi", "mehndi", "haldimehendi", "haldimehndi", "haldi"],
+    invite: ["mehendi", "mehndi", "haldimehendi", "haldimehndi"],
     rsvp: ["rsvpmehendi", "rsvpmehndi", "rsvphaldimehendi"]
   },
   {

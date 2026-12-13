@@ -90,9 +90,9 @@ ALIASES = {
 # Must match data-event-key in the template.
 EVENT_KEYS = ("pellikoduku", "haldi", "cocktail", "mehendi", "wedding", "reception")
 
-# Events with no column of their own: Haldi is the afternoon before the
-# cocktail party, at the same resort, for the same guests.
-DERIVED_EVENTS = {"haldi": "cocktail"}
+# Events with no column of their own that copy another event's guests:
+# {derived: source}. Empty now that Haldi has its own column.
+DERIVED_EVENTS = {}
 
 # Events with no column of their own that every invited guest gets.
 EVERYONE_EVENTS = ("reception",)
@@ -115,7 +115,8 @@ GRID_KEYS = tuple(key for key in EVENT_KEYS if key not in DERIVED_EVENTS and key
 # response, and it carries token and name columns, so without this every reply
 # would be imported as a second copy of the guest who sent it. Test holds a
 # throwaway row for exercising the RSVP endpoint and must not get a page.
-SKIP_TABS = ("Shruti", "RSVPs", "Songs", "Test")
+# Wardrobe is the private wardrobe page's storage, hidden in the same sheet.
+SKIP_TABS = ("Shruti", "RSVPs", "Songs", "Test", "Wardrobe")
 
 # A guest list is far easier to keep by hand as a grid with one column per
 # event, so accept that shape too and fold it into events_invited. Keys on the
@@ -126,11 +127,7 @@ EVENT_COLUMNS = {
     "pellikurukku": "pellikoduku",
     "cocktail": "cocktail",
     "cocktailparty": "cocktail",
-    # The sheet's "Haldi" column predates the split and is the list for the
-    # old combined Haldi & Mehendi, which is now the Mehendi list. Haldi
-    # itself follows Cocktail (DERIVED_EVENTS). Renaming the column to
-    # "Mehendi" in the sheet changes nothing here.
-    "haldi": "mehendi",
+    "haldi": "haldi",
     "mehendi": "mehendi",
     "mehndi": "mehendi",
     "haldimehendi": "mehendi",
@@ -547,6 +544,10 @@ def existing_tokens(path):
     return {"by_sno": by_sno, "by_name": by_name}
 
 
+def is_test_row(row):
+    return row["name"].strip().lower().startswith("test guest")
+
+
 def events_from_grid(raw, event_cols):
     """Turn one-column-per-event head counts into keys plus a party size.
 
@@ -677,7 +678,9 @@ def build_rows(values, mapping, event_cols, carried, side=""):
             "ambiguous for: %s" % ", ".join(duplicates)
         )
 
-    snos = [row["sno"] for row in rows if row["sno"]]
+    # Test rows are not guests and their serial is not matched on, so a real
+    # guest numbered after the last one does not collide with them.
+    snos = [row["sno"] for row in rows if row["sno"] and not is_test_row(row)]
     repeated = sorted({s for s in snos if snos.count(s) > 1})
     if repeated:
         raise Failure(

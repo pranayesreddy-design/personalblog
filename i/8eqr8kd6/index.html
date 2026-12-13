@@ -81,8 +81,9 @@
               be.
             </p>
             <p>
-              We were friends first, for a good while. The rest of it turned up
-              later, quietly, and neither of us noticed until it already had.
+              We stayed friends across the Indian Ocean, for a good while. The
+              rest of it turned up later, quietly, and neither of us noticed
+              until it already had.
             </p>
             <p>
               <strong class="slot-name">Shruti</strong> is happy-go-lucky to a
@@ -170,23 +171,6 @@
                   </p>
                 </details>
               </li>
-              <li class="slot" data-event-key="mehendi" data-start="2027-02-09T18:00" data-end="2027-02-09T22:30" data-reveal>
-                <p class="slot-day">Tuesday, 9 February</p>
-                <p class="slot-head">
-                  <strong class="slot-name">Mehendi</strong>
-                  <span class="slot-time">| 6 PM</span>
-                </p>
-                <p class="slot-venue">Hyderabad Marriott Hotel &amp; Convention Centre</p>
-                <a class="slot-directions" href="https://maps.app.goo.gl/kV9esrzESUKP7hAE9" target="_blank" rel="noopener">Directions</a>
-                <details class="slot-about">
-                  <summary>What happens</summary>
-                  <p>
-                    Fine henna patterns are drawn on the bride's hands and feet.
-                    They say the darker the colour comes out, the deeper the
-                    love. There's henna for guests too, and plenty of music.
-                  </p>
-                </details>
-              </li>
               <li class="slot" data-event-key="wedding" data-start="2027-02-10T08:00" data-end="2027-02-10T13:00" data-reveal>
                 <p class="slot-day">Wednesday, 10 February</p>
                 <p class="slot-head">
@@ -238,8 +222,8 @@
                 data-invite-field="guestPhoto"
                 src="../../assets/images/invite/us-together.jpg"
                 alt="Pranay and Shruti"
-                width="768"
-                height="1024"
+                width="750"
+                height="1000"
                 loading="lazy"
                 decoding="async"
               />
@@ -284,10 +268,6 @@
                 <label class="rsvp-check">
                   <input type="checkbox" name="events" value="cocktail" />
                   <span>Cocktail party<small class="rsvp-when">Monday, 8 February &middot; 7 PM</small></span>
-                </label>
-                <label class="rsvp-check">
-                  <input type="checkbox" name="events" value="mehendi" />
-                  <span>Mehendi<small class="rsvp-when">Tuesday, 9 February &middot; 6 PM</small></span>
                 </label>
                 <label class="rsvp-check">
                   <input type="checkbox" name="events" value="wedding" />
@@ -398,7 +378,13 @@
       </div>
     </footer>
 
+    
+    <button class="music-toggle" type="button" data-music-toggle aria-pressed="false" aria-label="Play the music" hidden>
+      <span></span><span></span><span></span>
+    </button>
+    <audio data-music src="../../assets/audio/invite-music.m4a" preload="none" loop></audio>
     <script src="../../assets/js/invite.js"></script>
+    <script src="../../assets/js/invite-music.js"></script>
     <script src="../../assets/js/invite-decor.js"></script>
     <script src="../../assets/js/invite-decor-plus.js"></script>
     <script src="../../assets/js/invite-decor-extra.js"></script>
