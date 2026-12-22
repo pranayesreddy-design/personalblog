@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  INVITE TEMPLATE - preview instance with placeholder data.
+
+  Personalised values are marked data-invite-field:
+
+    couple     couple's names          shared, left as authored
+    date       headline date line      shared, left as authored
+    name       guest's first name      column: name
+    guestPhoto per-guest photo         sets the img src and alt
+    caption    line under that photo   column: caption, optional
+    token      short random id         column: token
+
+  Optional regions are marked data-invite-block and are removed whole:
+  photo-caption goes when a guest has no caption, and personal-photo goes only
+  if there is no guest photo and no stand-in photo on disk either.
+
+  The story photo is shared, identical on every invite, so it carries no field.
+  The only per-guest photo is the one beside the RSVP, at
+  assets/images/invite/<token>.jpg. A guest with no photo of their own gets
+  us-together.jpg instead, so their page is not visibly emptier - that file is
+  deliberately a different picture from the story one, since the same photo
+  twice on one page looks like a bug.
+
+  Schedule entries are marked data-event-key and are kept or dropped per guest
+  from the events_invited column. Each one has a matching RSVP checkbox.
+
+  The story and the bios carry no fields; that copy is the same on every invite
+  and is edited here, once.
+
+  Do not match anything in the generator by CSS class. Classes change when the
+  page is restyled, attributes do not.
+
+  PLACEHOLDER DATA - the guest name is invented.
+-->
+<html lang="en" data-art="painted">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pranay &amp; Shruti</title>
+    <!-- Unlisted by design: guest pages must never be indexed or previewed. -->
+    <meta name="robots" content="noindex,nofollow,noarchive,nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#5e0b17" />
+    <!-- Stops phone dark modes repainting the maroon and gold. -->
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" type="image/png" href="../../assets/images/favicon-astronaut.png?v=3" />
+    <link rel="stylesheet" href="../../assets/css/invite.css?v=20261214d" />
+    <link rel="stylesheet" href="../../assets/css/invite-decor.css?v=20261214a" />
+    <link rel="stylesheet" href="../../assets/css/invite-decor-plus.css?v=20261214c" />
+    <link rel="stylesheet" href="../../assets/css/invite-decor-extra.css?v=20261214a" />
+    <link rel="stylesheet" href="../../assets/css/theme-kanjeevaram.css?v=20261214a" />
+    <!-- Set before paint so the reveal styles never flash, and so a page with
+         no JS simply shows everything instead of hiding it forever. -->
+    <script>
+      document.documentElement.classList.add("has-js", "cover-on");
+      // Every visit starts at the cover. Browsers otherwise restore the last
+      // scroll position, or jump to a #section left in the URL by a nav tap.
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      window.addEventListener("pageshow", function (e) {
+        window.scrollTo(0, 0);
+        if (e.persisted) {
+          document.querySelector("[data-invite-cover]").classList.remove("is-leaving");
+          document.documentElement.classList.add("cover-on");
+        }
+      });
+    </script>
+  </head>
+  <body class="invite-page" data-token="amfwk9md" data-wedding-date="2027-02-14">
+    <!-- Browsers will not play sound until the guest taps, so the invite opens
+         behind a cover whose button is that tap; invite-music.js hears it and
+         starts the music. Closed by the inline script below rather than by a
+         later file, so a script that fails to load cannot leave the guest stuck
+         on the cover. Without JS the cover never shows. -->
+    <div class="invite-cover" data-invite-cover>
+      <p class="cover-to caps">Knock knock, <span data-invite-field="coverName">friend</span>.</p>
+      <p class="hero-telugu" lang="te">శుభ వివాహం</p>
+      <p class="cover-names">Pranay <span class="amp">&amp;</span> Shruti</p>
+      <p class="cover-date caps">14 Feb 2027</p>
+      <button class="cover-open" type="button" data-cover-open>Tap to open</button>
+    </div>
+    <script>
+      document.querySelector("[data-cover-open]").addEventListener("click", function () {
+        var root = document.documentElement;
+        var cover = document.querySelector("[data-invite-cover]");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          root.classList.remove("cover-on");
+          return;
+        }
+        cover.classList.add("is-leaving");
+        setTimeout(function () { root.classList.remove("cover-on"); }, 700);
+      });
+    </script>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <p class="topbar-name" data-invite-field="couple">Pranay &amp; Shruti</p>
+        <ul class="topbar-links caps">
+          <li><a href="#weekend">The celebrations</a></li>
+          <li class="topbar-cta"><a class="btn" href="#weekend">Details</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="hero-telugu" lang="te">శుభ వివాహం</p>
+      <p class="hero-kicker caps">We're getting<br />married</p>
+      <h1 class="hero-names">
+        Pranay <span class="amp">&amp;</span> Shruti
+      </h1>
+      <p class="hero-when caps" data-invite-field="date">
+        <span>14 Feb 2027</span>
+      </p>
+      <!-- Counts down to the muhurtham; set data-wedding-date on the body. -->
+      <p class="countdown caps" data-countdown role="status"></p>
+    </section>
+
+    <div class="ribbon" aria-hidden="true">
+      <svg viewBox="0 0 1200 150" role="presentation">
+        <path id="ribbonA" d="M-20,112 Q300,26 600,78 T1220,52" fill="none" />
+        <text>
+          <!-- Repeat count is tuned to the path length. Text longer than the
+               path is silently clipped, so adding a repeat means shrinking the
+               font to match. -->
+          <textPath href="#ribbonA">
+            We're getting married &#9829; We're getting married &#9829; We're
+            getting married &#9829;
+          </textPath>
+        </text>
+      </svg>
+    </div>
+
+    <main>
+      <section class="intro">
+        <div class="wrap">
+          <p class="intro-greeting">
+            Dear <span data-invite-field="name">friend</span>,
+          </p>
+          <p class="intro-lede" data-reveal>
+            This February, we're making it official. We would love for you to be there. Scroll down for when and where.
+          </p>
+        </div>
+      </section>
+
+
+      <section class="split" id="weekend">
+        <div class="wrap split-inner">
+          <h2 class="split-title" data-reveal><span>The</span><span>celebrations</span></h2>
+          <div class="split-body">
+            <!-- data-start and data-end are India time, for the calendar
+                 buttons shown after a yes. The end times are our guess at
+                 when each one winds down. -->
+            <ol class="schedule">
+              <li class="slot" data-event-key="reception" data-start="2027-02-14T12:00" data-end="2027-02-14T16:00" data-reveal>
+                <p class="slot-day">Sunday, 14 February</p>
+                <p class="slot-head">
+                  <strong class="slot-name">Reception</strong>
+                  <span class="slot-time">| 12 PM onwards</span>
+                </p>
+                <p class="slot-venue">The Mourya Inn, Kurnool</p>
+                <a class="slot-directions" href="https://www.google.com/maps/search/?api=1&amp;query=The+Mourya+Inn+Kurnool" target="_blank" rel="noopener">Directions</a>
+                <details class="slot-about">
+                  <summary>What happens</summary>
+                  <p>
+                    Our first celebration as a married couple, back home in
+                    Kurnool. No rituals, just family and friends, your
+                    blessings, and a long lunch together.
+                  </p>
+                </details>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Hidden until this guest has said yes, on this visit or any later
+           one; invite.js shows it. The dress code, and the calendar buttons
+           in the RSVP box, only cover the events they said yes to. Dress code
+           entries and the song box use data-for-event rather than
+           data-event-key, which the generator reserves for the schedule; the
+           generator removes them for events the guest is not invited to. -->
+      <section class="split" id="details">
+        <div class="wrap split-inner">
+          <h2 class="split-title"><span>Good</span><span>to know</span></h2>
+          <div class="split-body">
+            <div class="after-block">
+              <h3 class="after-title">What to wear</h3>
+              <ul class="after-list" data-after-dress>
+                <li data-for-event="reception"><strong>Reception</strong><span>Festive. Sarees, kurtas, or anything you'd wear to a family celebration.</span></li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <img
+          class="foot-art"
+          src="../../assets/images/invite/wedding-feet.webp?v=20261214b"
+          alt=""
+          width="628"
+          height="508"
+          loading="lazy"
+          decoding="async"
+        />
+        <p class="caps">Pranay &amp; Shruti &middot; 14 Feb 2027</p>
+      </div>
+    </footer>
+
+    <audio data-music src="../../assets/audio/invite-music.m4a" preload="auto" loop></audio>
+    <script src="../../assets/js/invite.js?v=20261214a"></script>
+    <script src="../../assets/js/invite-music.js?v=20261214a"></script>
+    <script src="../../assets/js/invite-decor.js?v=20261214a"></script>
+    <script src="../../assets/js/invite-decor-plus.js?v=20261214a"></script>
+    <script src="../../assets/js/invite-decor-extra.js?v=20261214a"></script>
+  </body>
+</html>
