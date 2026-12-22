@@ -37,7 +37,7 @@ WELCOME = (
 )
 
 CLOSING = (
-    '\n            <p class="slot-note generic-close" data-reveal>With love and warm regards, '
+    '\n            <p class="slot-note generic-close" style="margin-top:2.2rem" data-reveal>With love and warm regards, '
     "from our family to yours.</p>\n          "
 )
 
