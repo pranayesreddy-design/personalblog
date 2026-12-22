@@ -22,6 +22,31 @@ PAGES = {
 }
 
 
+PHOTO = (
+    '            <figure class="guest-photo" data-reveal>\n'
+    '              <img src="../../assets/images/invite/%s" alt="Pranay and Shruti" '
+    'width="%d" height="%d" loading="lazy" decoding="async" />\n'
+    "              <figcaption>Pranay and Shruti</figcaption>\n"
+    "            </figure>\n"
+)
+
+WELCOME = (
+    '            <p class="rsvp-signoff" data-reveal>Your presence is important to us.</p>\n'
+    '            <p class="slot-note generic-lede" data-reveal>Please join us, with your '
+    "family, to bless Pranay and Shruti as they begin their life together.</p>\n"
+)
+
+CLOSING = (
+    '\n            <p class="slot-note generic-close" data-reveal>With love and warm regards, '
+    "from our family to yours.</p>\n          "
+)
+
+DRESS = {
+    "wedding": "Dress: traditional. Silk sarees, kurtas, sherwanis. It's a morning, so light colours are lovely.",
+    "reception": "Dress: festive. Sarees, kurtas, or anything you'd wear to a family celebration.",
+}
+
+
 def replace_once(page, pattern, new, flags=0):
     page, count = re.subn(pattern, new, page, count=1, flags=flags)
     if count != 1:
@@ -42,25 +67,52 @@ def build(template, fields, events, token, spec):
     row = {"token": token, "name": "friend", "events_invited": spec["events"]}
     page = g.render(template, row, fields, events)
 
+    # Sent by the family rather than the couple, so the page speaks for them,
+    # and everything that only makes sense for one named guest goes.
+    page = replace_once(page, r"We're getting<br />married", "Our son is getting<br />married")
+    page = replace_once(page, r'[ \t]*<section class="intro">.*?</section>[ \t]*\n', "", re.S)
     page = drop_section(page, "story")
     page = drop_section(page, "rsvp")
-    page = replace_once(page, r'[ \t]*<li><a href="#story">Our story</a></li>\n', "")
-    page = replace_once(page, r'href="#rsvp">RSVP</a>', 'href="#weekend">Details</a>')
-    # Good to know waits for an RSVP on a guest page; here there is none.
-    page = replace_once(page, r' data-rsvp-after hidden>', ">")
-    if "wedding" not in spec["events"].split():
-        # The reception is in Kurnool, so Hyderabad tips do not apply.
-        page = replace_once(
-            page,
-            r'[ \t]*<div class="after-block">\s*<h3 class="after-title">While you\'re in Hyderabad</h3>.*?</div>[ \t]*\n',
-            "",
-            re.S,
-        )
+    page = drop_section(page, "details")
     page = replace_once(
         page,
-        r"Scroll down for when and\s+where, then tell us you're coming\.",
-        "We would love for you to be there. Scroll down for when and where.",
+        r"(<textPath[^>]*>)\s*We're getting married.*?(</textPath>)",
+        r"\1Pranay weds Shruti &#9829; Pranay weds Shruti &#9829; Pranay weds Shruti &#9829;\2",
+        re.S,
     )
+    page = replace_once(page, r'[ \t]*<li><a href="#story">Our story</a></li>\n', "")
+    page = replace_once(page, r'[ \t]*<li><a href="#weekend">The celebrations</a></li>\n', "")
+    page = replace_once(page, r'href="#rsvp">RSVP</a>', 'href="#weekend">Details</a>')
+
+    # With the other sections gone the schedule is the page, so it carries the
+    # photo, the welcome, the dress code, and opens each "What happens".
+    width, height = g.image_size(g.PHOTO_DIR / g.DEFAULT_PHOTO)
+    page = replace_once(
+        page,
+        r'(<section class="split" id="weekend">\s*<div class="wrap split-inner">)\s*'
+        r'(<h2 class="split-title"[^>]*>.*?</h2>)',
+        r'\1\n          <div class="split-aside">\n            \2\n' +
+        PHOTO % (g.DEFAULT_PHOTO, width, height) +
+        "          </div>",
+        re.S,
+    )
+    page = replace_once(
+        page,
+        r'(<section class="split" id="weekend">.*?<div class="split-body">)',
+        r"\1\n" + WELCOME,
+        re.S,
+    )
+    page = replace_once(page, r"(</ol>\s*</div>\s*</div>\s*</section>)", CLOSING + r"\1", re.S)
+    page = page.replace('<details class="slot-about">', '<details class="slot-about" open>')
+    for key, dress in DRESS.items():
+        page = re.sub(
+            r'(data-event-key="%s".*?<p class="slot-venue">.*?</p>\n)' % key,
+            r'\1                <p class="slot-note">%s</p>\n' % dress,
+            page,
+            count=1,
+            flags=re.S,
+        )
+
     page = replace_once(page, r'[ \t]*<p class="foot-note">.*?</p>\n', "")
     page = replace_once(page, r'[ \t]*<p class="foot-token"[^>]*>.*?</p>\n', "")
 
