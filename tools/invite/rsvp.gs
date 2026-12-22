@@ -524,11 +524,12 @@ var EVENT_RSVP = [
     rsvp: ["rsvpwedding", "rsvpmarriage"]
   },
   {
-    // Every guest is invited, so it has no invite column of its own. The head
-    // count is the largest across the other events.
+    // Every guest is invited. The head count is the largest across all the
+    // invite columns, including an optional Reception column for guests
+    // invited to the reception alone.
     key: "reception",
     everyone: true,
-    invite: [],
+    invite: ["reception"],
     rsvp: ["rsvpreception"]
   }
 ];

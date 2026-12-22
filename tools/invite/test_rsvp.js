@@ -218,6 +218,17 @@ expect("a guest who replied before the column existed is not left blank", cell("
 post({ token: "grid1234", attending: "no" });
 expect("and counts on from there", cell("RSVP Changes"), 1);
 
+// Invited to the reception alone, through the optional Reception column.
+var recHeader = ["S.No", "Name", "Wedding", "Reception", "Token", "RSVP Status", "Responded At", "RSVP Wedding", "RSVP Reception"];
+var recOnly = makeSheet("RecOnly", [
+  recHeader,
+  ["1", "Reception Guest", "0", "1", "rec12345", "", "", "", ""]
+]);
+sheets.unshift(recOnly);
+post({ token: "rec12345", attending: "yes", events: ["reception"] });
+expect("a reception-only guest's yes is counted", recOnly.rows[1][8], 1);
+expect("and the wedding they are not invited to stays blank", recOnly.rows[1][7], "");
+
 // Song requests ----------------------------------------------------------------
 
 expect("a song needs a known token", post({ token: "zzzzzzzz", kind: "song", song: "x" }), { ok: false, error: "unknown token" });

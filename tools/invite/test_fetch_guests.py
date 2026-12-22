@@ -336,6 +336,19 @@ check("a test row's serial does not collide with a real guest's")
 rows = build([["191", "Nitin", "1", "0", "0"], ["191", "Test Guest", "1", "1", "1"]], both)
 assert len(rows) == 2, rows
 
+check("a new guest sharing a first name never takes the existing guest's token")
+same = {"by_sno": {fg.carry_key("", "24"): ("vinay24tok", "vinay")}, "by_name": {"vinay": "vinay24tok"}}
+rows = build([["24", "Vinay", "1", "1", "0"], ["194", "Vinay", "1", "1", "0"]], both, carried=same)
+assert rows[0]["token"] == "vinay24tok", rows[0]
+assert rows[1]["token"] == "", rows[1]
+
+check("a Reception column alone invites a guest to just the reception")
+rec = ["S.No", "Name", "Wedding", "Reception"]
+assert fg.map_event_columns(rec) == {"wedding": 2, "reception": 3}, fg.map_event_columns(rec)
+rows = build([["1", "R", "0", "1"], ["2", "W", "1", ""]], rec)
+assert rows[0]["events_invited"] == "reception", rows[0]
+assert rows[1]["events_invited"] == "wedding reception", rows[1]
+
 check("a legacy haldimehendi key in an explicit list becomes mehendi")
 assert fg.normalise_events("wedding haldimehendi cocktail") == "cocktail mehendi wedding reception"
 

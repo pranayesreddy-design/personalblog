@@ -142,6 +142,9 @@ EVENT_COLUMNS = {
     # "Confidence Wedding". Accepted here so the rename does not cancel every
     # wedding invitation, but the sheet is clearer with this called "Wedding".
     "weddingconfidence": "wedding",
+    # Optional. Reception still goes to everyone invited to anything; this
+    # column only matters for guests invited to the reception alone.
+    "reception": "reception",
 }
 
 # Separate from the invite columns: how likely the couple think each guest is
@@ -587,6 +590,26 @@ def build_rows(values, mapping, event_cols, carried, side=""):
     renumbered = []
     unmatched_marks = set()
 
+    def raw_cell(raw, column):
+        index = mapping.get(column)
+        if index is None or index >= len(raw):
+            return ""
+        return str(raw[index] or "").strip()
+
+    # Tokens some other row already owns: written in the sheet, or carried by
+    # an unchanged serial number. The by-name fallback must never hand one of
+    # these out, or a second guest with the same first name gets the first
+    # guest's invite page.
+    owned = set()
+    for raw in values:
+        owned.add(raw_cell(raw, "token"))
+        sno = raw_cell(raw, "sno")
+        match = carried["by_sno"].get(carry_key(side, sno)) if sno else None
+        if match and match[1] == raw_cell(raw, "name").lower():
+            owned.add(match[0])
+    owned.discard("")
+    used = set()
+
     for raw in values:
         def cell(column):
             index = mapping.get(column)
@@ -627,10 +650,14 @@ def build_rows(values, mapping, event_cols, carried, side=""):
                         # token over would give this guest another guest's page.
                         renumbered.append((row["sno"], saved_name, name))
             if not token:
-                token = carried["by_name"].get(name.lower())
+                by_name = carried["by_name"].get(name.lower())
+                if by_name and by_name not in owned and by_name not in used:
+                    token = by_name
             if token:
                 row["token"] = token
                 reused.append(name)
+        if row["token"]:
+            used.add(row["token"])
 
         for index, value in enumerate(raw):
             text = str(value or "").strip().lower()
@@ -849,7 +876,7 @@ def push_phones(creds, sheet_id, csv_path, tab, dry_run):
 
     token = access_token(creds, SCOPE_WRITE)
     email = creds["client_email"]
-    cells = read_values(token, sheet_id, "'%s'!A:Z" % tab, email)
+    cells = read_values(token, sheet_id, "'%s'!A:AZ" % tab, email)
     if not cells:
         raise Failure("the %s tab came back empty" % tab)
 
@@ -955,8 +982,8 @@ def main(argv=None):
     parser.add_argument(
         "--range",
         dest="cell_range",
-        default="A:Z",
-        help="columns to read from each tab, including the header row (default A:Z)",
+        default="A:AZ",
+        help="columns to read from each tab, including the header row (default A:AZ)",
     )
     parser.add_argument(
         "--tabs",
