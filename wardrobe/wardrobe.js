@@ -566,17 +566,27 @@
     return h("span", { class: "muted" }, "Not decided yet");
   }
 
+  function statusBadge(look, when) {
+    if (look && look.done) {
+      return h("span", { class: "badge is-done" }, "\u2713 Fixed");
+    }
+    return when && when.priority ? h("span", { class: "badge" }, "Priority") : null;
+  }
+
   function overview() {
-    const rows = sortedLooks().map(({ look, index, when }) => {
+    const looks = sortedLooks();
+    const fixedCount = looks.filter(({ look }) => look.done).length;
+    const rows = looks.map(({ look, index, when }) => {
       const base = `looks.${index}`;
       return h("tr", {},
         h("td", {}, when.dateLabel),
-        h("td", {}, h("a", { href: `#${look.id}` }, when.event), when.priority ? h("span", { class: "badge" }, "Priority") : null),
+        h("td", {}, h("a", { href: `#${look.id}` }, when.event), statusBadge(look, when)),
         h("td", {}, colourCell(look)),
         text("td", `${base}.concept`));
     });
     return h("section", { class: "section", "aria-labelledby": "overview-title" },
       h("h2", { id: "overview-title" }, "At a glance"),
+      h("p", { class: "muted" }, `${fixedCount} of ${looks.length} fixed`),
       h("div", { class: "table-scroll" },
         h("table", {},
           h("thead", {}, h("tr", {}, ["Date", "Event", "Colour", "This look"].map((label) => h("th", { scope: "col" }, label)))),
@@ -623,7 +633,8 @@
     return h("p", { class: "partner" },
       h("span", { class: "partner-label" }, name),
       dots(theirs.colour, "small"),
-      h("span", {}, (theirs.colour && theirs.colour.name) || theirs.outfit.name));
+      h("span", {}, (theirs.colour && theirs.colour.name) || theirs.outfit.name),
+      theirs.done ? h("span", { class: "badge is-done" }, "\u2713 Fixed") : null);
   }
 
   // A suggestion kept apart from the look itself, so it never overwrites a
@@ -691,7 +702,8 @@
     // The brief: an unconfirmed listing always shows its first tip as a warning.
     const warn = outfit.menswearConfirmed === false && tips[0];
 
-    const badge = when.priority ? h("span", { class: "badge" }, "Priority") : null;
+    const badge = statusBadge(look, when);
+    const cardState = look.done ? "card is-done" : (when.priority ? "card is-priority" : "card");
     const title = ownsSchedule
       ? h("h3", {}, text("span", `${base}.dateLabel`), " \u00b7 ", text("span", `${base}.event`))
       : h("h3", {}, `${when.dateLabel} \u00b7 ${when.event}`);
@@ -699,7 +711,7 @@
       ownsSchedule ? text("span", `${base}.context`, { placeholder: "When and where" }) : (when.context || ""), badge);
 
     if (!editing && !decided(look) && !look.concept) {
-      return h("article", { class: when.priority ? "card is-priority is-empty" : "card is-empty", id: look.id },
+      return h("article", { class: `${cardState} is-empty`, id: look.id },
         context, title, h("p", { class: "muted" }, "Not decided yet."), partner(look), recommendation(look, base));
     }
 
@@ -714,9 +726,17 @@
       ? h("p", { class: "price" }, "Price: ", text("span", `${base}.outfit.listedPrice`, { placeholder: "price, if known" }))
       : null;
 
-    return h("article", { class: when.priority ? "card is-priority" : "card", id: look.id },
-      photo,
-      editing && ownsSchedule ? h("label", { class: "priority-toggle" },
+    const toggles = editing ? h("div", { class: "toggle-row" },
+      h("label", { class: "priority-toggle" },
+        h("input", {
+          type: "checkbox",
+          checked: look.done || null,
+          onchange: (event) => {
+            set(`${base}.done`, event.target.checked);
+            render();
+          }
+        }), "Fixed / bought"),
+      ownsSchedule ? h("label", { class: "priority-toggle" },
         h("input", {
           type: "checkbox",
           checked: look.priority || null,
@@ -724,7 +744,11 @@
             set(`${base}.priority`, event.target.checked);
             render();
           }
-        }), "Priority look") : null,
+        }), "Priority look") : null) : null;
+
+    return h("article", { class: cardState, id: look.id },
+      photo,
+      toggles,
       editing ? h("div", { class: "photo-edit" }, h("label", {}, "Photo (link)"), urlInput(`${base}.photo`, "Photo link")) : null,
       context,
       title,
@@ -780,26 +804,35 @@
   }
 
   function together() {
+    const groomLooks = docs.groom.data.looks || [];
     const bride = docs.bride ? docs.bride.data : null;
+    const brideLooks = bride ? bride.looks || [] : [];
+    const groomDone = groomLooks.filter((item) => item.done).length;
+    const brideDone = brideLooks.filter((item) => item.done).length;
     const cell = (look) => h("td", {},
       !look
         ? h("span", { class: "muted" }, "Not her event")
         : decided(look)
         ? h("div", { class: "pair" }, dots(look.colour), h("div", {},
             h("strong", {}, (look.colour && look.colour.name) || look.outfit.name),
+            look.done ? h("span", { class: "badge is-done" }, "\u2713 Fixed") : null,
             look.outfit && look.outfit.name && look.colour && look.colour.name ? h("div", { class: "muted" }, look.outfit.name) : null))
         : look && look.recommended
           ? h("div", { class: "pair suggested" }, dots(look.recommended.colour), h("div", {},
               h("span", { class: "muted" }, "Suggested: "), look.recommended.colour.name))
           : h("span", { class: "muted" }, "Not decided yet"));
-    const rows = sortedLooks(docs.groom.data).map(({ look, when }) => h("tr", {},
-      h("td", {}, when.dateLabel),
-      h("td", {}, when.event, when.priority ? h("span", { class: "badge" }, "Priority") : null),
-      cell(look),
-      cell(bride && bride.looks.find((item) => item.id === look.id))));
+    const rows = sortedLooks(docs.groom.data).map(({ look, when }) => {
+      const her = bride && bride.looks.find((item) => item.id === look.id);
+      const bothDone = Boolean(look.done && (!her || her.done));
+      return h("tr", {},
+        h("td", {}, when.dateLabel),
+        h("td", {}, when.event, bothDone ? h("span", { class: "badge is-done" }, "\u2713 Both fixed") : (when.priority ? h("span", { class: "badge" }, "Priority") : null)),
+        cell(look),
+        cell(her));
+    });
     return h("section", { class: "section", "aria-labelledby": "together-title" },
       h("h2", { id: "together-title" }, "Together"),
-      h("p", { class: "lede" }, `Both looks for each event, side by side. Change them on ${person("groom")}'s or ${person("bride")}'s page.`),
+      h("p", { class: "lede" }, `${person("groom")}: ${groomDone} of ${groomLooks.length} fixed \u00b7 ${person("bride")}: ${brideDone} of ${brideLooks.length} fixed. Change looks on either page.`),
       h("div", { class: "table-scroll" },
         h("table", { class: "together" },
           h("thead", {}, h("tr", {}, ["Date", "Event", person("groom"), person("bride")].map((label) => h("th", { scope: "col" }, label)))),

@@ -4,6 +4,7 @@
   --ink: #2b2320;
   --muted: #6e625a;
   --wine: #7d2238;
+  --done: #236544;
   --gold: #a8812f;
   --line: #e6dccb;
   --display: "Cormorant Garamond", Georgia, serif;
@@ -282,6 +283,11 @@ td:first-child {
   box-shadow: inset 4px 0 0 var(--wine);
 }
 
+.card.is-done {
+  border-color: var(--done);
+  box-shadow: inset 4px 0 0 var(--done);
+}
+
 .badge {
   display: inline-block;
   margin-left: 0.5rem;
@@ -295,11 +301,21 @@ td:first-child {
   vertical-align: middle;
 }
 
+.badge.is-done {
+  background: var(--done);
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  margin-bottom: 0.6rem;
+}
+
 .priority-toggle {
   display: flex;
   gap: 0.4rem;
   align-items: center;
-  margin-bottom: 0.6rem;
   font-size: 0.85rem;
 }
 
