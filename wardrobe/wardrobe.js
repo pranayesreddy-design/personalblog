@@ -31,6 +31,7 @@
   let saving = false;
   let offline = false;
   let renderWaiting = false;
+  const openFolds = new Set();
 
   // Data access ---------------------------------------------------------------
 
@@ -505,6 +506,29 @@
       !editing && linkList("links") ? h("div", { class: "head-links" }, linkList("links")) : null);
   }
 
+  function fold(id, titleText, titlePath, hint, bodyNodes, extraClass = "") {
+    const details = h("details", {
+      class: extraClass ? `fold ${extraClass}` : "fold",
+      open: editing || openFolds.has(id) || null
+    },
+      h("summary", { class: "fold-head" },
+        h("span", { class: "fold-titles" },
+          h("span", { class: "fold-title", id }, titleText),
+          hint ? h("span", { class: "fold-hint" }, hint) : null),
+        h("span", { class: "fold-chev", "aria-hidden": "true" }, "\u25be")),
+      h("div", { class: "fold-body" },
+        editing && titlePath ? text("h2", titlePath, { class: "fold-edit-title" }) : null,
+        ...bodyNodes));
+    details.addEventListener("toggle", () => {
+      if (details.open) {
+        openFolds.add(id);
+      } else {
+        openFolds.delete(id);
+      }
+    });
+    return h("section", { class: "section section-fold", "aria-labelledby": id }, details);
+  }
+
   function guide() {
     const g = data.guide;
     if (!g) {
@@ -513,24 +537,31 @@
     const rows = (g.picks || []).map((_, index) => {
       const at = `guide.picks.${index}`;
       return h("tr", {},
-        text("td", `${at}.event`),
-        text("td", `${at}.light`),
-        text("td", `${at}.pick`),
-        h("td", {}, text("span", `${at}.why`), removeButton("guide.picks", index, "row")));
+        text("td", `${at}.event`, { class: "cell-title", "data-label": "Event" }),
+        text("td", `${at}.light`, { "data-label": "Light" }),
+        text("td", `${at}.pick`, { "data-label": "Pick" }),
+        h("td", { "data-label": "Why" }, text("span", `${at}.why`), removeButton("guide.picks", index, "row")));
     });
-    return h("section", { class: "section guide", "aria-labelledby": "guide-title" },
-      text("h2", "guide.title", { id: "guide-title" }),
-      (g.intro || []).map((_, index) => text("p", `guide.intro.${index}`, { class: "lede" })),
-      h("div", { class: "guide-grid" },
-        (g.sections || []).map((_, index) => h("div", { class: "guide-block" },
-          text("h3", `guide.sections.${index}.heading`),
-          stringList(`guide.sections.${index}.points`, { label: "point" })))),
-      text("h3", "guide.picksTitle", { class: "guide-sub" }),
-      h("div", { class: "table-scroll" },
-        h("table", {},
-          h("thead", {}, h("tr", {}, ["Event", "Light", "Pick", "Why"].map((label) => h("th", { scope: "col" }, label)))),
-          h("tbody", {}, rows))),
-      addButton("Add row", () => pushAndFocus("guide.picks", { event: "", light: "", pick: "", why: "" }, ".event")));
+    return fold(
+      "guide-title",
+      g.title || "Why these colours",
+      "guide.title",
+      "Day vs night colour guide & picks",
+      [
+        ...(g.intro || []).map((_, index) => text("p", `guide.intro.${index}`, { class: "lede" })),
+        h("div", { class: "guide-grid" },
+          (g.sections || []).map((_, index) => h("div", { class: "guide-block" },
+            text("h3", `guide.sections.${index}.heading`),
+            stringList(`guide.sections.${index}.points`, { label: "point" })))),
+        text("h3", "guide.picksTitle", { class: "guide-sub" }),
+        h("div", { class: "table-scroll" },
+          h("table", { class: "resp-table" },
+            h("thead", {}, h("tr", {}, ["Event", "Light", "Pick", "Why"].map((label) => h("th", { scope: "col" }, label)))),
+            h("tbody", {}, rows))),
+        addButton("Add row", () => pushAndFocus("guide.picks", { event: "", light: "", pick: "", why: "" }, ".event"))
+      ],
+      "guide"
+    );
   }
 
   function notes() {
@@ -550,9 +581,13 @@
     if (!blocks.length) {
       return null;
     }
-    return h("section", { class: "section", "aria-labelledby": "notes-title" },
-      text("h2", "notes.title", { id: "notes-title" }),
-      h("div", { class: "guide-grid" }, blocks));
+    return fold(
+      "notes-title",
+      data.notes.title || "Notes",
+      "notes.title",
+      "Fit, decisions, watch prep & open items",
+      [h("div", { class: "guide-grid" }, blocks)]
+    );
   }
 
   function colourCell(look) {
@@ -579,16 +614,16 @@
     const rows = looks.map(({ look, index, when }) => {
       const base = `looks.${index}`;
       return h("tr", {},
-        h("td", {}, when.dateLabel),
-        h("td", {}, h("a", { href: `#${look.id}` }, when.event), statusBadge(look, when)),
-        h("td", {}, colourCell(look)),
-        text("td", `${base}.concept`));
+        h("td", { class: "cell-date", "data-label": "Date" }, when.dateLabel),
+        h("td", { class: "cell-event", "data-label": "Event" }, h("a", { href: `#${look.id}` }, when.event), statusBadge(look, when)),
+        h("td", { class: "cell-colour", "data-label": "Colour" }, colourCell(look)),
+        text("td", `${base}.concept`, { class: "cell-concept", "data-label": "This look" }));
     });
     return h("section", { class: "section", "aria-labelledby": "overview-title" },
       h("h2", { id: "overview-title" }, "At a glance"),
-      h("p", { class: "muted" }, `${fixedCount} of ${looks.length} fixed`),
+      h("p", { class: "muted sub-count" }, `${fixedCount} of ${looks.length} fixed`),
       h("div", { class: "table-scroll" },
-        h("table", {},
+        h("table", { class: "resp-table overview-table" },
           h("thead", {}, h("tr", {}, ["Date", "Event", "Colour", "This look"].map((label) => h("th", { scope: "col" }, label)))),
           h("tbody", {}, rows))));
   }
@@ -809,33 +844,36 @@
     const brideLooks = bride ? bride.looks || [] : [];
     const groomDone = groomLooks.filter((item) => item.done).length;
     const brideDone = brideLooks.filter((item) => item.done).length;
-    const cell = (look) => h("td", {},
+    const cell = (look, whoLabel) => h("td", { class: "cell-person", "data-label": whoLabel },
       !look
         ? h("span", { class: "muted" }, "Not her event")
         : decided(look)
-        ? h("div", { class: "pair" }, dots(look.colour), h("div", {},
-            h("strong", {}, (look.colour && look.colour.name) || look.outfit.name),
-            look.done ? h("span", { class: "badge is-done" }, "\u2713 Fixed") : null,
+        ? h("div", { class: "pair" }, dots(look.colour), h("div", { class: "pair-text" },
+            h("div", { class: "pair-head" },
+              h("strong", {}, (look.colour && look.colour.name) || look.outfit.name),
+              look.done ? h("span", { class: "badge is-done" }, "\u2713 Fixed") : null),
             look.outfit && look.outfit.name && look.colour && look.colour.name ? h("div", { class: "muted" }, look.outfit.name) : null))
         : look && look.recommended
-          ? h("div", { class: "pair suggested" }, dots(look.recommended.colour), h("div", {},
+          ? h("div", { class: "pair suggested" }, dots(look.recommended.colour), h("div", { class: "pair-text" },
               h("span", { class: "muted" }, "Suggested: "), look.recommended.colour.name))
           : h("span", { class: "muted" }, "Not decided yet"));
+    const groomLabel = person("groom");
+    const brideLabel = person("bride");
     const rows = sortedLooks(docs.groom.data).map(({ look, when }) => {
       const her = bride && bride.looks.find((item) => item.id === look.id);
       const bothDone = Boolean(look.done && (!her || her.done));
-      return h("tr", {},
-        h("td", {}, when.dateLabel),
-        h("td", {}, when.event, bothDone ? h("span", { class: "badge is-done" }, "\u2713 Both fixed") : (when.priority ? h("span", { class: "badge" }, "Priority") : null)),
-        cell(look),
-        cell(her));
+      return h("tr", { class: bothDone ? "is-both-done" : null },
+        h("td", { class: "cell-date", "data-label": "Date" }, when.dateLabel),
+        h("td", { class: "cell-event", "data-label": "Event" }, when.event, bothDone ? h("span", { class: "badge is-done" }, "\u2713 Both fixed") : (when.priority ? h("span", { class: "badge" }, "Priority") : null)),
+        cell(look, groomLabel),
+        cell(her, brideLabel));
     });
     return h("section", { class: "section", "aria-labelledby": "together-title" },
       h("h2", { id: "together-title" }, "Together"),
-      h("p", { class: "lede" }, `${person("groom")}: ${groomDone} of ${groomLooks.length} fixed \u00b7 ${person("bride")}: ${brideDone} of ${brideLooks.length} fixed. Change looks on either page.`),
+      h("p", { class: "lede" }, `${groomLabel}: ${groomDone} of ${groomLooks.length} fixed \u00b7 ${brideLabel}: ${brideDone} of ${brideLooks.length} fixed. Change looks on either page.`),
       h("div", { class: "table-scroll" },
-        h("table", { class: "together" },
-          h("thead", {}, h("tr", {}, ["Date", "Event", person("groom"), person("bride")].map((label) => h("th", { scope: "col" }, label)))),
+        h("table", { class: "resp-table together" },
+          h("thead", {}, h("tr", {}, ["Date", "Event", groomLabel, brideLabel].map((label) => h("th", { scope: "col" }, label)))),
           h("tbody", {}, rows))));
   }
 
