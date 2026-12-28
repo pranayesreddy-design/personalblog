@@ -266,6 +266,11 @@ a {
   color: var(--red);
 }
 
+.intro-note {
+  margin-top: 1.15rem;
+  font-style: italic;
+}
+
 /* Same voice as the intro - sans, and the same red - but at reading size.
    Matching the intro's size outright made this section twice as tall. */
 .prose p {

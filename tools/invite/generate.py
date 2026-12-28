@@ -372,7 +372,12 @@ def render(template, row, template_fields, template_events):
     page = set_field(page, "token", html.escape(token))
     page = set_attribute(page, "data-token", "data-token", html.escape(token))
     page = set_attribute(page, "data-rsvp-token", "value", html.escape(token))
-    handled = {"name", "coverName", "token"}
+    note = (row.get("note") or "").strip()
+    if note:
+        page = set_field(page, "note", html.escape(note))
+    else:
+        page = drop_block(page, "personal-note")
+    handled = {"name", "coverName", "token", "note"}
 
     photo = photo_for(row)
     caption = (row.get("caption") or "").strip()
